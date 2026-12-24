@@ -64,11 +64,11 @@ Run notebook 01 on Kaggle at `GRID = 512`: first with the sample, then with five
 
 | Prop | Seconds | Peak VRAM | Peak RAM | Usable in Unreal? |
 |---|---|---|---|---|
-| | | | | |
+| Sample axe (512, Kaggle T4) | 115, twice | 8.0 to 8.6 GB | 10.6 to 10.8 GB | Not imported yet. 20,000 triangles, watertight, complete from all four sides |
 
 - **Pass:** at least 3 of 5 are usable in Unreal after no more than small fixes.
 - **If the T4 fails:** buy 100 Colab units and use an L4.
-- **Main risk:** I found no report of this exact ComfyUI version on a T4.
+- **T4 risk: cleared for 512** on 25 December 2026. Kaggle's PyTorch could not run one UV solve on a T4, so notebook 01 now does that step on the CPU. A run from scratch, installs and downloads included, took 4 min 16 s.
 
 ### Phase 2 · The tool your agent can call
 - MCP server with `generate_3d`, `job_status`, `search_library` and `import_to_unreal`.
@@ -128,7 +128,7 @@ There is ready-made code for this. One project used 188 shoe models and 11.8 hou
 
 ## What I could not verify
 
-- Notebook speed and quality on a real GPU. This workspace has none.
-- How much RAM ComfyUI needs for TRELLIS.2. The 21 GB figure is from Glaise3D's own loader.
+- Quality on your own props, and anything at `GRID = 1024`. Only the sample axe at 512 has run on a GPU (peak 10.8 GB of RAM; the 21 GB figure above is from Glaise3D's own loader).
+- Notebook 02 on a real GPU with the real dataset.
 - Kaggle's terms on commercial use. The page would not load, so read it before selling anything made there.
 - How good TRELLIS.2 texturing is on Blender models with hard edges.
