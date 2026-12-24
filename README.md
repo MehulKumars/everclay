@@ -1,0 +1,23 @@
+# Everclay
+
+A free, open pipeline that turns pictures and bare meshes into game-ready assets with PBR textures. It is built for AI coding agents, Blender and Unreal, and it does not need a good GPU of your own.
+
+## Start here
+
+1. Read [PLAN.md](PLAN.md).
+2. Open [`notebooks/01_image_to_3d.ipynb`](notebooks/01_image_to_3d.ipynb) on **Kaggle**: File > Import Notebook, accelerator **GPU T4 x2**, internet **on**, then Run All.
+3. Write the numbers from `runs.csv` into the phase 1 table in the plan.
+
+Working with a coding agent? Give it [HANDOVER.md](HANDOVER.md).
+
+## What is here
+
+| Path | What it is | Tested so far |
+|---|---|---|
+| `notebooks/01_image_to_3d.ipynb` | Picture to GLB with UVs and PBR maps | Graph accepted by ComfyUI 0.50.0. Mesh, UV and baking steps run on CPU. **AI sampling not run yet** |
+| `notebooks/02_train_metallic.ipynb` | First training run: predicts metallic maps | Whole notebook run on CPU with made-up data. **Real data and GPU not run yet** |
+| `workflows/*.api.json` | The same 3D graph for ComfyUI's API, at 512 and 1024 | Accepted by ComfyUI 0.50.0 |
+| `docs/LICENCES.md` | What may be used in a free or commercial release | Read from the sources on 24 Dec 2026 |
+| `docs/SOURCES.md` | Where every number comes from | |
+
+Run `python tests/test_repo.py` after changing a notebook or workflow.

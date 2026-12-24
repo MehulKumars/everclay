@@ -1,0 +1,39 @@
+# Licences
+
+Checked on 24 December 2026. This is a working summary, not legal advice. Read the licence itself before a commercial release.
+
+## Safe to build on
+
+| Part | Used for | Licence | Remember |
+|---|---|---|---|
+| TRELLIS.2 code and weights | Image to 3D, texturing meshes | MIT | Its original code also needs nvdiffrast and nvdiffrec, which are not free for commercial use |
+| DINOv3 (inside TRELLIS.2) | Reading the picture | Meta's DINOv3 licence | You must show "Built with DINOv3" and pass the licence on. Military and some other uses are banned |
+| ComfyUI | Running the models | GPL-3.0 | Call it over HTTP; do not copy its code into this repo |
+| Comfy Tatami | Flat texture to PBR maps | Apache-2.0 | No metallic map |
+| FLUX.2 klein **4B** | Reference pictures, phase 6 | Apache-2.0 | Only the 4B. The 9B is non-commercial |
+| Qwen-Image-Edit-2509 | Base model for Tatami | Apache-2.0 | |
+| UltraTex **code** | Phase 6 | MIT | The released weights are for non-commercial base models |
+| BiRefNet | Background removal | MIT | |
+| CuMesh, FlexGEMM | TRELLIS.2 helpers | MIT | |
+| Sensei environment workflow | Scene building | MIT | Marso's skills and plugins are separate |
+| MatSynth | Training data | CC0 and CC-BY, per material | Credit CC-BY authors: notebook 02 writes `ATTRIBUTION.csv` |
+
+## Not for a free or commercial release
+
+| Part | Problem |
+|---|---|
+| nvdiffrast | Research or evaluation only |
+| Hunyuan3D 2.1 | Excludes the EU, UK and South Korea. Outputs may not improve other AI models. Over 1 million monthly users needs permission |
+| UltraTex weights | Built on FLUX.2 klein 9B and FLUX.1-dev, both non-commercial |
+| UltraTex port to Qwen-Image 2.1 | The port is MIT, but Qwen-Image **2.1** is non-commercial |
+| CHORD (Ubisoft) | Research only |
+
+## Check each item
+
+- **TexVerse:** each object has its own licence. About 82% are CC-BY or CC0; about 15% are non-commercial. Filter with `metadata.json`.
+- **G-buffer TexVerse:** its card says CC0, but it was rendered from TexVerse objects that mostly are not. Filter by the original object's licence.
+- **Objaverse-XL:** each object has its own licence.
+
+## This repo
+
+No licence chosen yet, which is fine while it is private. Apache-2.0 fits the plan. Choose before going public.

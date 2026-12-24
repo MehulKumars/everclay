@@ -1,0 +1,80 @@
+# Everclay: handover for the coding agent
+
+This replaces the earlier Gemini handover, where the project was called OpenMarso. Read [PLAN.md](PLAN.md) first: it has the phases and pass checks. Work on one phase at a time.
+
+## What changed from the Gemini version
+
+| Gemini said | Now | Why |
+|---|---|---|
+| Hunyuan3D 2.1 or TRELLIS.2 | TRELLIS.2 only | Hunyuan's licence excludes the EU, UK and South Korea, and bans using outputs to improve other models |
+| Bake with nvdiffrast | ComfyUI's own baking nodes, or Blender | nvdiffrast is for non-commercial research and evaluation only |
+| ComfyUI-3D-Pack | Nodes built into ComfyUI 0.50.0 | TRELLIS.2, UV unwrap, remesh and baking are now native |
+| Detect the local GPU and pick a tier | Remote worker first | The owner has no suitable GPU |
+| `generate_3d` returns the asset | It returns a job ID | Remote runs take minutes and may queue |
+| CLIP/SigLIP search | SQLite text search first | Simpler; add embeddings when search actually fails |
+| Custom web canvas | Not planned | ComfyUI already has one |
+
+## Rules
+
+1. **Never block an MCP call on GPU work.** Submit, return a job ID, poll.
+2. **Never re-unwrap a mesh that has valid UVs** when texturing it.
+3. **Color spaces:** base color is sRGB. Metallic, roughness, normal, AO, height and opacity are linear.
+4. **Normal maps:** ComfyUI bakes OpenGL (+Y). Tatami outputs DirectX. Unreal expects DirectX and Blender expects OpenGL. Store the convention with every file.
+5. **Licences are data.** Every asset records which models made it. Do not add a model without adding it to [docs/LICENCES.md](docs/LICENCES.md).
+6. **Do not copy code** from ComfyUI (GPL-3.0), StableGen (GPL-3.0) or Marso's scene skills (proprietary). Calling ComfyUI over its HTTP API is how we use it.
+7. **Measure, then claim.** No speed or memory figure goes in the docs without the machine it came from.
+8. **Secrets stay out of the repo.** Kaggle and Modal tokens live in their own config files or environment variables.
+9. **Ask before spending money** or publishing anything.
+
+## Layout to build in phase 2
+
+```
+server/mcp_server.py      FastMCP tools
+server/jobs.py            job folders and states
+server/library.py         SQLite index and thumbnails
+workers/base.py           submit(job), status(job), fetch(job)
+workers/kaggle.py         first worker
+bridges/blender_import.py
+bridges/unreal_import.py  Unreal's built-in Python, no C++
+```
+
+A job is a folder, so any worker can run it:
+
+```
+jobs/<id>/job.json        tool, settings, seed, state, worker, timings, error
+jobs/<id>/input/          picture or mesh
+jobs/<id>/output/         GLB, PNG maps, runs.csv
+```
+
+States: `queued`, `running`, `done`, `failed`. A failed job always has a readable `error`.
+
+## Tools
+
+| Tool | Returns | Phase |
+|---|---|---|
+| `generate_3d(images, faces=20000, texture_size=2048, grid=512, seed=42)` | `job_id`; takes several pictures, because each Kaggle run has a long start-up | 2 |
+| `job_status(job_id)` | state, seconds, asset IDs, error | 2 |
+| `search_library(query, kind="mesh", limit=5)` | asset ID, paths, thumbnail, licence notes | 2 |
+| `import_to_unreal(asset_id, content_path="/Game/Everclay")` | asset paths in Unreal | 2 |
+| `texture_mesh(mesh, image, texture_size=2048)` | `job_id` | 3 |
+| `retexture_region(asset_id, region, material)` | `job_id` | 5 |
+
+## Kaggle worker
+
+Use the official `kaggle` package. For each job, write a folder with the notebook and a `kernel-metadata.json` containing `"is_private": "true"`, `"enable_gpu": "true"`, `"enable_internet": "true"` and `"machine_shape": "NvidiaTeslaT4"`. Then:
+
+```bash
+kaggle kernels push -p <folder> --timeout 3600
+kaggle kernels status <user>/<slug>
+kaggle kernels output <user>/<slug> -p jobs/<id>/output
+```
+
+Still to solve: getting input pictures there. Try a private Kaggle dataset per batch first, listed under `dataset_sources`. Notebook 01 handles one picture, so it needs a loop over a folder.
+
+## Sensei workflow
+
+`UnrealSensei/sensei-environment-workflow` (MIT) builds whole scenes from one picture. It runs without Marso when `use_marso` is off, a path its README calls untested. Its docs mention Marso in many places, so do not replace names blindly. Start with a small skill that tells the agent when to use our tools, and leave `use_marso: off`.
+
+## Before each commit
+
+Run `python tests/test_repo.py`.
