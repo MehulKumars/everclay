@@ -9,6 +9,7 @@ Checked on 24 December 2026. This is a working summary, not legal advice. Read t
 | TRELLIS.2 code and weights | Image to 3D, texturing meshes | MIT | Its original code also needs nvdiffrast and nvdiffrec, which are not free for commercial use |
 | DINOv3 (inside TRELLIS.2) | Reading the picture | Meta's DINOv3 licence | You must show "Built with DINOv3" and pass the licence on. Military and some other uses are banned |
 | ComfyUI | Running the models | GPL-3.0 | Call it over HTTP; do not copy its code into this repo |
+| Mule Create | Optional: sketching a prop in 3D first | GPL-3.0 | Use it as a separate program; do not copy its code, prompts or recipe files into this repo. Its name and logo are reserved. Its two example scenes are CC BY 4.0 |
 | Comfy Tatami | Flat texture to PBR maps | Apache-2.0 | No metallic map |
 | FLUX.2 klein **4B** | Reference pictures, phase 6 | Apache-2.0 | Only the 4B. The 9B is non-commercial |
 | Qwen-Image-Edit-2509 | Base model for Tatami | Apache-2.0 | |

@@ -21,7 +21,7 @@ This replaces the earlier Gemini handover, where the project was called OpenMars
 3. **Color spaces:** base color is sRGB. Metallic, roughness, normal, AO, height and opacity are linear.
 4. **Normal maps:** ComfyUI bakes OpenGL (+Y). Tatami outputs DirectX. Unreal expects DirectX and Blender expects OpenGL. Store the convention with every file.
 5. **Licences are data.** Every asset records which models made it. Do not add a model without adding it to [docs/LICENCES.md](docs/LICENCES.md).
-6. **Do not copy code** from ComfyUI (GPL-3.0), StableGen (GPL-3.0) or Marso's scene skills (proprietary). Calling ComfyUI over its HTTP API is how we use it.
+6. **Do not copy code** from ComfyUI (GPL-3.0), StableGen (GPL-3.0), Mule Create (GPL-3.0) or Marso's scene skills (proprietary). Calling ComfyUI over its HTTP API is how we use it.
 7. **Measure, then claim.** No speed or memory figure goes in the docs without the machine it came from.
 8. **Secrets stay out of the repo.** Kaggle and Modal tokens live in their own config files or environment variables.
 9. **Ask before spending money** or publishing anything.
@@ -70,6 +70,20 @@ kaggle kernels output <user>/<slug> -p jobs/<id>/output
 ```
 
 Still to solve: getting input pictures there. Try a private Kaggle dataset per batch first, listed under `dataset_sources`. Notebook 01 already processes every picture it finds under `/kaggle/input` (up to 10) and records failures in `runs.csv`, so the worker only has to attach the dataset.
+
+## Checking an asset
+
+The practices behind these rules come from [Mule Create](https://github.com/felixbfx/MuleCreate) by Felix Barthel, whose notes describe long AI building runs. This is our own wording for our own pipeline.
+
+1. **Say what counts as a fail before generating**, in terms a picture can show: "the back is flat", "the handle is missing".
+2. **Use the same cameras every time:** the four sides from notebook 01, plus the angle of the input picture. Compare with the previous version from the same cameras, because a fix can break another part.
+3. **The agent that made an asset does not approve it.** A fresh agent, or the owner, judges the pictures.
+4. **Numbers sort, pictures decide.** Watertight and 20,000 triangles does not mean it looks right.
+5. **Retry only with something new:** another picture, seed or setting. If a retry brings nothing new, stop and say so.
+6. **Open the delivered file once in a fresh program** and look for missing textures before calling it done.
+7. **Keep the owner's words as written** in `job.json`, next to the agent's reading of them.
+
+First piece to build, not started: score how well the model's outline matches the input picture from the same angle, and put the score in `runs.csv`. With ten props a run, that shows which ones to look at first.
 
 ## Sensei workflow
 

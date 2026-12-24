@@ -115,6 +115,9 @@ If you try it, go in this order:
 3. **Get data:** one archive of G-buffer TexVerse is about 15.6 GB and holds roughly 1,400 objects, already rendered. Keep only CC0 and CC-BY objects, using the licence field in TexVerse's `metadata.json`.
 4. **Compare** with phase 3 on the same ten props before spending more.
 
+### Also possible · Sketch the prop in 3D first
+[Mule Create](https://github.com/felixbfx/MuleCreate) (GPL-3.0, alpha) lets you draw a prop with lines in 3D and save pictures of it. An image model can turn such a picture into a finished-looking one, and that picture can go into notebook 01. It gives you control over shape that a text prompt does not. **Not tried yet.** Its picture recipe calls a paid service, or you can do that step by hand in a chat app. Keep it as a separate program: its code must not go into this repo.
+
 ### Also possible · Teach TRELLIS.2 your art style
 There is ready-made code for this. One project used 188 shoe models and 11.8 hours on an A100 80 GB: about $30 on Hugging Face Jobs, or roughly $8 to $10 of Colab units. It changes **shapes only**, not textures, and you need your own 3D models to teach it with.
 
