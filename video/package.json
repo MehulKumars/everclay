@@ -1,0 +1,15 @@
+{
+  "name": "everclay-demo-video",
+  "private": true,
+  "description": "Source of the Everclay concept demo video",
+  "scripts": {
+    "frames": "node frame.js 5.5 17.9 25.9 44.5 52.6",
+    "build": "bash build.sh"
+  },
+  "dependencies": {
+    "@fontsource/gabarito": "5.3.1",
+    "@fontsource/instrument-sans": "5.3.1",
+    "playwright": "1.63.0",
+    "three": "0.170.0"
+  }
+}

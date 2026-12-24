@@ -2,6 +2,10 @@
 
 A free, open pipeline that turns pictures and bare meshes into game-ready assets with PBR textures. It is built for AI coding agents, Blender and Unreal, and it does not need a good GPU of your own.
 
+[![Everclay concept demo. Click to open the full video with sound](media/everclay-demo.gif)](media/everclay-demo.mp4)
+
+**[Watch the one-minute demo](media/everclay-demo.mp4)** (with sound). It is a concept demo of where the project is going: the props are drawn in code, not made by the AI yet, and the agent scene shows a planned feature. The video's own source is in [`video/`](video/README.md).
+
 ## Start here
 
 1. Read [PLAN.md](PLAN.md).
@@ -17,6 +21,7 @@ Working with a coding agent? Give it [HANDOVER.md](HANDOVER.md).
 | `notebooks/01_image_to_3d.ipynb` | Up to 10 pictures to GLBs with UVs and PBR maps | Graph accepted by ComfyUI 0.50.0. Mesh, UV, normal and AO steps run on CPU, including a failed picture and a crash. **AI sampling not run yet** |
 | `notebooks/02_train_metallic.ipynb` | First training run: predicts metallic maps | Whole notebook run on CPU with made-up data. **Real data and GPU not run yet** |
 | `workflows/*.api.json` | The same 3D graph for ComfyUI's API, at 512 and 1024 | Accepted by ComfyUI 0.50.0 |
+| `video/`, `media/` | The concept demo video and the code that draws it | Rendered from this source |
 | `docs/LICENCES.md` | What may be used in a free or commercial release | Read from the sources on 24 Dec 2026 |
 | `docs/SOURCES.md` | Where every number comes from | |
 

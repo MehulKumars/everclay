@@ -9,3 +9,11 @@ runs.csv
 everclay_assets*
 *.safetensors
 *.pt
+node_modules/
+video/part_*.mp4
+video/tmp_*.mp4
+video/master.mp4
+video/parts.txt
+video/*.wav
+video/fr_*.jpg
+video/ffmpeg2pass*

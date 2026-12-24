@@ -1,0 +1,2 @@
+const http=require('http'),fs=require('fs'),path=require('path');
+module.exports=port=>http.createServer((q,s)=>{const f=path.join(__dirname,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.woff2':'font/woff2','.json':'application/json'}[path.extname(f)]||'application/octet-stream'});s.end(d)})}).listen(port);

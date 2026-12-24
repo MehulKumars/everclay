@@ -35,6 +35,8 @@ def main():
 
     # links between the docs work
     for doc in ROOT.rglob("*.md"):
+        if "node_modules" in doc.parts:
+            continue
         for link in re.findall(r"\]\((?!https?:)([^)#]+)\)", doc.read_text(encoding="utf-8")):
             assert (doc.parent / link).exists(), f"{doc.name}: broken link {link}"
     print("All checks passed")

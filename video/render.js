@@ -1,0 +1,8 @@
+// node render.js            draws every frame of video.html and encodes one file per section
+const {chromium}=require('playwright');const {spawn}=require('child_process');const fs=require('fs');const FPS=30,PORT=+process.env.PORT||8125,srv=require('./serve')(PORT);
+const parts=(process.argv[2]||'0-17,17-31,31-45,45-60').split(',').map(x=>x.split('-').map(Number));
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>{console.log('PAGEERR',e.message);process.exitCode=1});await p.goto(`http://localhost:${PORT}/video.html`);await p.waitForFunction('window.ready',null,{timeout:170000});
+for(const[a,z]of parts){const t0=Date.now(),out=`part_${String(a).padStart(2,'0')}.mp4`,tmp='tmp_'+out,ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate',FPS,'-i','-','-vf','scale=in_range=pc:out_range=tv,format=yuv420p','-c:v','libx264','-crf','17','-preset','medium','-g','60','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','15360',tmp],{stdio:['pipe','inherit','inherit']});const done=new Promise((r,j)=>ff.on('close',c=>c?j(Error('ffmpeg '+c)):r()));
+ for(let i=Math.round(a*FPS);i<Math.round(z*FPS);i++){await p.evaluate(t=>seek(t),i/FPS);const j=await p.screenshot({type:'jpeg',quality:92});if(!ff.stdin.write(j))await new Promise(r=>ff.stdin.once('drain',r));if(i%60===0)console.log(out,i-a*FPS,'/',(z-a)*FPS,Math.round((Date.now()-t0)/1000)+'s')}
+ ff.stdin.end();await done;fs.renameSync(tmp,out);console.log('DONE',out)}
+await b.close();srv.close()})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})
