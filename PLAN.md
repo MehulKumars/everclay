@@ -60,7 +60,7 @@ Your laptop might also do it: Glaise3D made 512 models on an 8 GB RTX 5060 lapto
 Each phase ends with a check. If it fails, stop and fix that before moving on.
 
 ### Phase 1 · Prove it on a free GPU
-Run notebook 01 on Kaggle with five different props, at `GRID = 512`.
+Run notebook 01 on Kaggle at `GRID = 512`: first with the sample, then with five different props in one run. Attach the five pictures as a private Kaggle dataset, and the notebook finds them.
 
 | Prop | Seconds | Peak VRAM | Peak RAM | Usable in Unreal? |
 |---|---|---|---|---|

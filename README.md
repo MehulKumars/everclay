@@ -14,7 +14,7 @@ Working with a coding agent? Give it [HANDOVER.md](HANDOVER.md).
 
 | Path | What it is | Tested so far |
 |---|---|---|
-| `notebooks/01_image_to_3d.ipynb` | Picture to GLB with UVs and PBR maps | Graph accepted by ComfyUI 0.50.0. Mesh, UV and baking steps run on CPU. **AI sampling not run yet** |
+| `notebooks/01_image_to_3d.ipynb` | Up to 10 pictures to GLBs with UVs and PBR maps | Graph accepted by ComfyUI 0.50.0. Mesh, UV, normal and AO steps run on CPU, including a failed picture and a crash. **AI sampling not run yet** |
 | `notebooks/02_train_metallic.ipynb` | First training run: predicts metallic maps | Whole notebook run on CPU with made-up data. **Real data and GPU not run yet** |
 | `workflows/*.api.json` | The same 3D graph for ComfyUI's API, at 512 and 1024 | Accepted by ComfyUI 0.50.0 |
 | `docs/LICENCES.md` | What may be used in a free or commercial release | Read from the sources on 24 Dec 2026 |

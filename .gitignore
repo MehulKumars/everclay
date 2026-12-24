@@ -6,5 +6,6 @@ jobs/
 library/
 metallic/
 runs.csv
+everclay_assets*
 *.safetensors
 *.pt

@@ -69,7 +69,7 @@ kaggle kernels status <user>/<slug>
 kaggle kernels output <user>/<slug> -p jobs/<id>/output
 ```
 
-Still to solve: getting input pictures there. Try a private Kaggle dataset per batch first, listed under `dataset_sources`. Notebook 01 handles one picture, so it needs a loop over a folder.
+Still to solve: getting input pictures there. Try a private Kaggle dataset per batch first, listed under `dataset_sources`. Notebook 01 already processes every picture it finds under `/kaggle/input` (up to 10) and records failures in `runs.csv`, so the worker only has to attach the dataset.
 
 ## Sensei workflow
 
