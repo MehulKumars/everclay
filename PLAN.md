@@ -65,10 +65,13 @@ Run notebook 01 on Kaggle at `GRID = 512`: first with the sample, then with five
 | Prop | Seconds | Peak VRAM | Peak RAM | Usable in Unreal? |
 |---|---|---|---|---|
 | Sample axe (512, Kaggle T4) | 115, twice | 8.0 to 8.6 GB | 10.6 to 10.8 GB | Not imported yet. 20,000 triangles, watertight, complete from all four sides |
+| Nine own props (512, 50,000 triangles, Kaggle T4) | 88 to 289 | 8.1 to 10.1 GB | 10.8 to 11.1 GB | Not imported yet. 9 of 9 finished, 6 watertight. Two are wrong: the toy train has one carriage too few, and the play kitchen lost its oven window |
+| The same props at `GRID = 1024`, first four | 356 to 3,267 | 11.0 to 13.3 GB | 11.5 to 12.2 GB | Fits on a free T4, but 3 to 13 times slower. Quality not compared yet |
 
 - **Pass:** at least 3 of 5 are usable in Unreal after no more than small fixes.
 - **If the T4 fails:** buy 100 Colab units and use an L4.
 - **T4 risk: cleared for 512** on 25 December 2026. Kaggle's PyTorch could not run one UV solve on a T4, so notebook 01 now does that step on the CPU. A run from scratch, installs and downloads included, took 4 min 16 s.
+- **Colors:** TRELLIS.2 painted most of the nine props too dark, a [known limit](https://github.com/microsoft/TRELLIS.2/issues/43). `tools/match_colours.py` corrects the base color against the input picture on the CPU, in about 40 s a prop on a desktop PC. On parts of the picture held back from learning, the typical color error fell from 15.5 to 7.2 (CIELAB distance, average of nine props). It cannot bring back lost detail, such as a smudged face.
 
 ### Phase 2 · The tool your agent can call
 - MCP server with `generate_3d`, `job_status`, `search_library` and `import_to_unreal`.
@@ -131,7 +134,8 @@ There is ready-made code for this. One project used 188 shoe models and 11.8 hou
 
 ## What I could not verify
 
-- Quality on your own props, and anything at `GRID = 1024`. Only the sample axe at 512 has run on a GPU (peak 10.8 GB of RAM; the 21 GB figure above is from Glaise3D's own loader).
+- How the props look in Unreal, and whether `GRID = 1024` is worth its extra time. Peak RAM so far is 12.2 GB; the 21 GB figure above is from Glaise3D's own loader.
+- The color matching inside a real Kaggle run. It was rehearsed on a PC with saved results, only with pictures on plain white backgrounds.
 - Notebook 02 on a real GPU with the real dataset.
 - Kaggle's terms on commercial use. The page would not load, so read it before selling anything made there.
 - How good TRELLIS.2 texturing is on Blender models with hard edges.

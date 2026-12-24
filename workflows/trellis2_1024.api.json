@@ -492,6 +492,25 @@
    "filename_prefix": "3d/asset"
   }
  },
+ "mask_image": {
+  "class_type": "MaskToImage",
+  "inputs": {
+   "mask": [
+    "mask",
+    0
+   ]
+  }
+ },
+ "save_mask": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "mask_image",
+    0
+   ],
+   "filename_prefix": "3d/asset_mask"
+  }
+ },
  "save_basecolor": {
   "class_type": "SaveImage",
   "inputs": {

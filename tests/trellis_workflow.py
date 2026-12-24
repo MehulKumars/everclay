@@ -79,6 +79,8 @@ def build_workflow(image_name, grid=512, faces=20000, texture_size=2048, seed=42
     final = node("final", "ApplyTextureToMesh", mesh=uv(), base_color=pbr(0), metallic=pbr(1), roughness=pbr(2),
                  occlusion=ao(), normal_map=normal())
     node("save_glb", "SaveGLB", mesh=final(), filename_prefix=f"3d/{prefix}")
+    mask_image = node("mask_image", "MaskToImage", mask=mask())      # for matching the colors to the picture
+    node("save_mask", "SaveImage", images=mask_image(), filename_prefix=f"3d/{prefix}_mask")
     for name, src in [("basecolor", pbr(0)), ("metallic", pbr(1)), ("roughness", pbr(2)), ("normal", normal()), ("ao", ao())]:
         node(f"save_{name}", "SaveImage", images=src, filename_prefix=f"3d/{prefix}_{name}")
     return g

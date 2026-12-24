@@ -83,7 +83,12 @@ The practices behind these rules come from [Mule Create](https://github.com/feli
 6. **Open the delivered file once in a fresh program** and look for missing textures before calling it done.
 7. **Keep the owner's words as written** in `job.json`, next to the agent's reading of them.
 
-First piece to build, not started: score how well the model's outline matches the input picture from the same angle, and put the score in `runs.csv`. With ten props a run, that shows which ones to look at first.
+`runs.csv` helps decide which props to look at first. Notebook 01 finds the angle of the input picture and records:
+- `outline_match`: how much the model's outline overlaps the object in the picture, from 0 to 1. The nine test props scored 0.84 to 0.99. Thin parts such as wheel spokes lower it. It does not catch everything: the train with a missing carriage scored 0.93.
+- `colour_error_before` and `colour_error_after`: how far the colors were from the picture, and after matching. Under 5 is hard to notice.
+- `colours`: `matched`, or why the model was left alone.
+
+`tools/match_colours.py` does the same for one model at a time. Judge it only against the input picture, never against another service's output.
 
 ## Sensei workflow
 

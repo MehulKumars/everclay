@@ -33,6 +33,11 @@ def main():
             path.write_text(json.dumps(graph, indent=1) + "\n")
         assert json.loads(path.read_text()) == graph, f"{path.name} is out of date: run with --write"
 
+    # the notebook's copy of the color matching is the same as the tool
+    tool = (ROOT / "tools" / "match_colours.py").read_text(encoding="utf-8")
+    body = tool.split('\n"""\n', 1)[1].split('\n\nif __name__ == "__main__":')[0].rstrip()
+    assert body in cells("01_image_to_3d.ipynb"), "notebook 01 and tools/match_colours.py differ"
+
     # links between the docs work
     for doc in ROOT.rglob("*.md"):
         if "node_modules" in doc.parts:
