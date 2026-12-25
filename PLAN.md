@@ -104,11 +104,11 @@ Run notebook 01 on Kaggle at `GRID = 512`: first with the sample, then with five
 **Build next, in this order**
 
 1. Save the raw TRELLIS.2 mesh from one wheelchair run, to settle where the spokes go wrong. Two other projects found holes in TRELLIS.2 props this way, and disagree about the cause.
-2. Put one door and one wheel in Unreal: size, turning, collision. If this fails, nothing later matters.
+2. Put the wooden train in Unreal, then one door: size, turning, collision. An import problem is cheapest to find early.
 3. Add a spoked wheel to the blueprint builder, and rebuild the wheelchair from a blueprint plus the generated frame.
 4. Take real surface pictures (CC0) into the bake, so wood and paint stop looking computer-made.
 5. Try the hard cases, the rag doll and the rocking horse's tail. We found no proven recipe for soft things.
-6. Optional: one Kaggle test of Code Any Shape, a new Apache-2.0 model that writes a short Blender program for a shape. It learned from plain gray renders only, and an early user got bad results from photos. Give it gray renders of our own meshes, in a sandbox.
+6. Optional: one Kaggle test of Code Any Shape, a new Apache-2.0 model that writes a short Blender program for a shape. It learned from plain gray renders only, and an early user got bad results from photos. It asks for a 16 GB card, so it may not fit on a T4. Give it gray renders of our own meshes, in a sandbox.
 
 - **Pass:** at least 7 of the nine props accepted by the owner, seen side by side with the input picture, and at least 3 of them working in Unreal. I chose that bar.
 - **If it fails:** ship only the kinds of props that pass, and say so openly.
