@@ -84,3 +84,26 @@ def build_workflow(image_name, grid=512, faces=20000, texture_size=2048, seed=42
     for name, src in [("basecolor", pbr(0)), ("metallic", pbr(1)), ("roughness", pbr(2)), ("normal", normal()), ("ao", ao())]:
         node(f"save_{name}", "SaveImage", images=src, filename_prefix=f"3d/{prefix}_{name}")
     return g
+
+
+def ready_picture(graph, picture):
+    """Use a picture that is already cut out and cropped, so the background remover is not needed."""
+    for key in ("mask", "crop", "birefnet", "mask_image", "save_mask"):
+        del graph[key]
+    graph["image"]["inputs"]["image"] = picture
+    graph["cond"]["inputs"]["image"] = ["image", 0]
+    return graph
+
+
+def with_sides(graph, sides, fov=20.0):
+    """Swap TRELLIS.2 for Pixal3D, which takes up to four matching sides. sides: {"front": file, "left": file, ...}"""
+    ready_picture(graph, "")
+    del graph["image"]
+    graph["unet"]["inputs"]["unet_name"] = "pixal3d_multiview_int8_convrot.safetensors"
+    graph["dino"]["inputs"]["clip_name"] = "dino_v3_L_naf_fp32.safetensors"
+    graph["cond"] = {"class_type": "Pixal3DMultiViewConditioning", "inputs": {"clip_vision_model": ["dino", 0], "fov": fov}}
+    for side, picture in sides.items():
+        assert side in ("front", "left", "back", "right"), f"Pixal3D has no place for a {side} picture"
+        graph[side] = {"class_type": "LoadImage", "inputs": {"image": picture}}
+        graph["cond"]["inputs"][side] = [side, 0]
+    return graph

@@ -1,0 +1,17 @@
+{
+ "about": "Practice props with a real answer sheet. All from Poly Haven, CC0. 'learn' props may be used to find better rules; 'hidden' props only show whether a rule really helps.",
+ "source": "https://api.polyhaven.com/files/",
+ "resolution": "2k",
+ "props": [
+  {"id": "wheelchair_01",        "group": "learn",  "tests": "spokes and wheels"},
+  {"id": "Rockingchair_01",      "group": "learn",  "tests": "thin wood parts"},
+  {"id": "electric_stove",       "group": "learn",  "tests": "doors and flat panels"},
+  {"id": "hand_truck",           "group": "learn",  "tests": "tubes and small wheels"},
+  {"id": "Barrel_01",            "group": "learn",  "tests": "simple round shape, metal"},
+  {"id": "rubber_duck_toy",      "group": "learn",  "tests": "smooth free-form shape"},
+  {"id": "spinning_wheel_01",    "group": "hidden", "tests": "spokes and wheels"},
+  {"id": "folding_wooden_stool", "group": "hidden", "tests": "thin wood parts"},
+  {"id": "metal_tool_chest",     "group": "hidden", "tests": "doors and flat panels"},
+  {"id": "concrete_cat_statue",  "group": "hidden", "tests": "smooth free-form shape"}
+ ]
+}
