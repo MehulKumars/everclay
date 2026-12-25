@@ -13,7 +13,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector
 
 args = sys.argv[sys.argv.index('--') + 1:]
-model, out = pathlib.Path(args[0]), pathlib.Path(args[1]); name = args[2] if len(args) > 2 else model.stem; SIZE = int(args[3]) if len(args) > 3 else 1024
+model, out = pathlib.Path(args[0]).resolve(), pathlib.Path(args[1]).resolve(); name = args[2] if len(args) > 2 else model.stem; SIZE = int(args[3]) if len(args) > 3 else 1024
 LENS, FILL = 20, 1.1                                                   # degrees, and room around the prop: what Pixal3D's side views expect
 out.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)

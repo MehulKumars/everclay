@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>How Everclay works</title>
-<meta name="claude:search" content="An interactive beginner's guide to the Everclay project, which turns a picture into a game-ready 3D object. Readers step a 3D barrel through every stage, see the first real props before and after and one rolling in Unreal, take apart a toy train built from its parts list, switch texture maps on and off, train a tiny model live, take short quizzes and search a glossary. Clay-pink and cobalt course page on 3D, AI, game physics, training, GPUs, code, licences and the roadmap.">
+<meta name="claude:search" content="An interactive beginner's guide to the Everclay project, which turns a picture into a game-ready 3D object. Readers step a 3D barrel through every stage, see the first real props before and after and one rolling in Unreal, take apart a toy train built from its parts list, see how props are scored against real models, switch texture maps on and off, train a tiny model live, take short quizzes and search a glossary. Clay-pink and cobalt course page on 3D, AI, game physics, training, GPUs, code, licences and the roadmap.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
@@ -128,7 +128,7 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:12
  <div class="cols">
   <div><h3>What it's made of</h3><p>AI models other people have already released, ordinary 3D software, and our own code joining them up. The joining is what we build.</p></div>
   <div><h3>Why bother</h3><p>Marso is a hosted service that charges credits. Glaise3D is free but runs on your own NVIDIA card. Everclay should be free, work without your own GPU, and connect straight to Blender and Unreal.</p></div>
-  <div><h3>Where it stands</h3><p>The pipeline runs on a free GPU and has made nine props. They weren't good enough, so quality comes first now. The new way is to <a href="#chparts">plan the parts, then build them</a>. Its first prop, a toy train, already rolls in Unreal.</p></div>
+  <div><h3>Where it stands</h3><p>The pipeline runs on a free GPU and has made nine props. They weren't good enough, so quality comes first now. The new way is to <a href="#chparts">plan the parts, then build them</a>. Its first prop, a toy train, already rolls in Unreal. Next we <a href="#chscore">score our work against real models</a>, to see what truly helps.</p></div>
  </div>
  <h3>How to use this page</h3>
  <p>Go chapter by chapter. Tap any <button class="t" data-t="term">dotted word</button> for a plain explanation. Each chapter ends with a short quiz, and you can tick it off when it makes sense. Ticks are saved in this browser only.</p>
@@ -250,6 +250,46 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:12
  <div class="quiz" data-q="chparts"></div>
 </div></section>
 
+<section class="band dark" id="chscore"><div class="in">
+ <h2>Practice on props where we already know the answer</h2>
+ <p class="lead">Is a new prop better, or does it only feel better? To find out, we take a finished real model, show the AI only pictures of it, and let code compare what comes back with the real thing.</p>
+ <h3>The loop</h3>
+ <ol>
+  <li><b>Take a real model.</b> We picked ten from Poly Haven, all free for any use.</li>
+  <li><b>Photograph it by code.</b> Same light, same distance, every side.</li>
+  <li><b>Let the AI rebuild it</b> from the pictures only.</li>
+  <li><b>Score it</b> against the real model.</li>
+  <li><b>Change one thing</b> and try again. Keep the change only if the score rises on most props.</li>
+  <li><b>Sit the exam.</b> Four of the ten props stay hidden until we've settled on a rule. If it helps on those too, it's real.</li>
+ </ol>
+ <h3>Six matching sides</h3>
+ <figure style="max-width:900px;margin:22px 0"><img src="img/six_sides.jpg" width="1200" height="560" loading="lazy" alt="The toy train from the front, left, back, right, top and bottom, all at the same scale"><figcaption><b>Our own train, photographed by code</b>Look at "left". It shows the tail, which sits on the right of the front picture. That's correct: tools mean the prop's own left, as if it were a person facing you. We had this the wrong way round at first.</figcaption></figure>
+ <h3>The score sheet, tried on trains we broke on purpose</h3>
+ <div class="shots pair">
+  <figure><img src="img/score_same.jpg" width="900" height="500" loading="lazy" alt="The real train"><figcaption><b>99: an exact copy</b>Turning it, moving it or making it bigger changes nothing.</figcaption></figure>
+  <figure><img src="img/score_missing.jpg" width="900" height="500" loading="lazy" alt="The train without its last carriage"><figcaption><b>90: one carriage gone</b>Too kind! So the sheet also raises a flag: "whole piece missing".</figcaption></figure>
+  <figure><img src="img/score_bumpy.jpg" width="900" height="500" loading="lazy" alt="The train with a crumpled surface"><figcaption><b>82: a crumpled surface</b>Every part is there, but the skin is wrecked.</figcaption></figure>
+  <figure><img src="img/score_old.jpg" width="900" height="500" loading="lazy" alt="The first AI-made train, with two carriages"><figcaption><b>70: our first AI train</b>Different colors, a carriage short, and soft edges.</figcaption></figure>
+ </div>
+ <p>For comparison, a plain box scores 37 and a toy rabbit 16. The code gives points for shape, surface, outline, color and material. <b>We chose how much each one counts,</b> so use the number to compare two tries at the same prop. Your eye still has the last word.</p>
+ <h3>Do more pictures help?</h3>
+ <table class="stack"><thead><tr><th>Situation</th><th>What happens</th><th>How we know</th></tr></thead><tbody>
+ <tr><td><b>4 matching sides instead of 2</b></td><td>Better</td><td><a href="https://arxiv.org/abs/2605.10922">Pixal3D's makers</a> measured 68 points out of 100 with four, 65 with two</td></tr>
+ <tr><td><b>6 instead of 4</b></td><td>A small extra gain</td><td><a href="https://arxiv.org/abs/2411.10947">One study</a>: overlap with the real shape rose from 0.75 to 0.77</td></tr>
+ <tr><td><b>Sides that don't match</b></td><td>Often worse than fewer pictures</td><td>Reported by several teams. Our trial will measure it</td></tr>
+ <tr><td><b>Left and right mixed up</b></td><td>The tool gets a mirrored prop</td><td>Follows from how the tools work. Our trial will measure it</td></tr>
+ <tr><td><b>A top picture</b></td><td>Tripo and Pixal3D have no place for one</td><td>Their own instructions</td></tr></tbody></table>
+ <div class="panel"><b>If a tool got worse when you added pictures,</b> check three things: do all pictures show the same object in the same light and size, is each one in the right slot, and does the tool accept that side at all?</div>
+ <h3>Where free models come from</h3>
+ <table class="stack"><thead><tr><th>Source</th><th>What's in it</th><th>Can we use it?</th></tr></thead><tbody>
+ <tr><td><b>Poly Haven</b></td><td>522 models with full material maps</td><td>Yes, for anything. <b>This is our practice set</b></td></tr>
+ <tr><td><b>Google Scanned Objects</b></td><td>1,030 scanned household things, color only</td><td>Yes, with credit. Good for a bigger test later</td></tr>
+ <tr><td><b>Megascans</b></td><td>Thousands of scans: mostly surfaces, plants and rocks</td><td>Free again, also outside Unreal. You can't pass the files on, and anything tagged NoAI can't train an AI. Needs your Epic login</td></tr>
+ <tr><td><b>OmniObject3D</b></td><td>6,000 scans, about 1.2 TB</td><td>Yes, with credit. Far too big for now</td></tr>
+ <tr><td><b>Amazon Berkeley Objects, Digital Twin Catalog</b></td><td>Thousands of good models</td><td>No. They can't be used in anything you sell</td></tr></tbody></table>
+ <div class="quiz" data-q="chscore"></div>
+</div></section>
+
 <section class="band plain" id="chtrain"><div class="in">
  <h2>Training is guessing, measuring the miss, and adjusting</h2>
  <p class="lead">Below is a real model with just three numbers. Its job: decide if a surface is bare metal from its color strength and roughness. It's a smaller version of the simple "pixel rule" that notebook 02 uses as a rival. Train it.</p>
@@ -291,7 +331,7 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:12
   <div><h3>Disk</h3><p>Where downloads sit. TRELLIS.2 and its helpers are about 8 GB.</p></div>
  </div>
  <h3>Why Kaggle comes first</h3>
- <p>Free Kaggle and free Colab both offer a T4 GPU with 16 GB of VRAM. The difference is system RAM. Our own runs used up to 12.2 GB of it, which leaves almost nothing spare on free Colab. Another project, Glaise3D, measured 21 GB or more with its own setup.</p>
+ <p>Free Kaggle and free Colab both offer a T4 GPU with 16 GB of VRAM. The difference is system RAM. Our own runs with one picture used up to 12.2 GB of it, which leaves almost nothing spare on free Colab. Another project, Glaise3D, measured 21 GB or more with its own setup.</p>
  <div id="ram"></div>
  <small>The dashed line is 12.2 GB, the most our runs have used. RAM sizes are user measurements.</small>
  <h3>Your options</h3>
@@ -355,6 +395,7 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:12
  <h3>What goes where</h3>
  <table class="stack"><thead><tr><th>Place</th><th>What lives there</th><th>Why</th></tr></thead><tbody>
  <tr><td><b>GitHub</b></td><td>Code, notes, notebooks</td><td>Small files. It refuses anything over 100 MB</td></tr>
+ <tr><td><b>Kaggle</b></td><td>The practice set and trial results</td><td>Right next to the GPU, so nothing passes through your PC</td></tr>
  <tr><td><b>Google Drive</b></td><td>Training data and checkpoints</td><td>Room for big files, and Colab opens it directly</td></tr>
  <tr><td><b><button class="t" data-t="hf">Hugging Face</button></b></td><td>Finished models</td><td>Made for big files, and where people look for them</td></tr></tbody></table>
  <div class="quiz" data-q="chrepo"></div>
@@ -366,12 +407,13 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:12
  <table class="stack"><thead><tr><th>Licence</th><th>In plain words</th><th>Example here</th></tr></thead><tbody>
  <tr><td><b>MIT, Apache-2.0</b></td><td>Use it for anything, including selling. Keep the notice</td><td>TRELLIS.2, Tatami</td></tr>
  <tr><td><b>GPL-3.0</b></td><td>Fine to use. If you release software containing its code, yours must be GPL too</td><td>ComfyUI. We talk to it from outside and don't copy its code</td></tr>
- <tr><td><b>CC0</b></td><td>No conditions at all</td><td>Part of MatSynth</td></tr>
+ <tr><td><b>CC0</b></td><td>No conditions at all</td><td>Poly Haven, part of MatSynth</td></tr>
  <tr><td><b>CC-BY</b></td><td>Use it, but credit the maker</td><td>Part of MatSynth. Notebook 02 writes the credits file</td></tr>
  <tr><td><b>Non-commercial, research only</b></td><td>Learn from it. Don't build a product on it</td><td>nvdiffrast, CHORD</td></tr></tbody></table>
  <div class="yn"><div><h3>Safe to build on</h3><ul><li><b>TRELLIS.2</b>, for shape and textures</li><li><b>Comfy Tatami</b>, for flat texture maps</li><li><b>FLUX.2 klein 4B</b>, for reference pictures</li><li><b>DINOv3</b>, if we show "Built with DINOv3"</li><li><b>MatSynth</b>, with credits</li><li><b>Poly Haven and ambientCG</b>, for real surface pictures (CC0)</li></ul></div>
  <div><h3>Keep out of a release</h3><ul><li><b>Hunyuan3D 2.1:</b> not allowed in the EU, UK or South Korea</li><li><b>nvdiffrast:</b> research only. We have to replace it in phase 3</li><li><b>UltraTex's released models:</b> built on a non-commercial base</li><li><b>FLUX.2 klein 9B:</b> only the 4B version is open</li><li><b>CHORD:</b> research only</li></ul></div></div>
  <p><b>Code and weights can have different licences.</b> UltraTex's code is MIT, but its trained models aren't free for commercial use. Always check both.</p>
+ <p><b>One is still open: Pixal3D.</b> Its licence is MIT, but its download page blocks EU users, and nobody at Tencent has answered whether you can sell what it makes. We only use it for private tests.</p>
  <p class="note">This is a working summary, not legal advice. Read the actual licence before you sell anything.</p>
  <div class="quiz" data-q="chlaw"></div>
 </div></section>
@@ -391,7 +433,7 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:12
   <div><h3>colour_error</h3><p>How far the colors are from the picture, before and after the fix. About 2 is the smallest difference most people can see.</p></div>
  </div>
  <h3>What nobody knows yet</h3>
- <ul><li>Whether the spokes go wrong in the AI model or in our cleanup. A test points to the model. Saving one raw mesh will settle it.</li><li>How to make soft props well, such as the rag doll.</li><li>How to make code-built surfaces look as real as a photo.</li><li>Whether the metallic model will beat the simple rule on real materials.</li><li>What Kaggle's terms say about commercial use. I couldn't open that page, so read it before selling anything made there.</li></ul>
+ <ul><li>Whether four matching pictures beat one good photo on our own props, and by how much. The small trial will tell us.</li><li>Whether our score agrees with your eye.</li><li>Whether the spokes go wrong in the AI model or in our cleanup. A test points to the model. Saving one raw mesh will settle it.</li><li>How to make soft props well, such as the rag doll.</li><li>How to make code-built surfaces look as real as a photo.</li><li>Whether the metallic model will beat the simple rule on real materials.</li><li>What Kaggle's terms say about commercial use. I couldn't open that page, so read it before selling anything made there.</li></ul>
  <div class="quiz" data-q="chplan"></div>
 </div></section>
 
@@ -413,7 +455,7 @@ let store={};try{store=JSON.parse(localStorage.getItem('everclay')||'{}')}catch{
 const save=()=>{try{localStorage.setItem('everclay',JSON.stringify(store))}catch{}};
 
 /* ---------- content ---------- */
-const CH=[['big','Overview'],['chmade','Real results'],['ch3d','3D basics'],['chai','The AI'],['chparts','Parts first'],['chtrain','Training'],['chgpu','GPUs'],['chtool','The tool'],['chrepo','Your repo'],['chlaw','Licences'],['chplan','The plan'],['words','Glossary']];
+const CH=[['big','Overview'],['chmade','Real results'],['ch3d','3D basics'],['chai','The AI'],['chparts','Parts first'],['chscore','Scoring'],['chtrain','Training'],['chgpu','GPUs'],['chtool','The tool'],['chrepo','Your repo'],['chlaw','Licences'],['chplan','The plan'],['words','Glossary']];
 const STAGE=[
  ['Picture','One flat picture','It has color but no depth. Turn it and you can see it\'s just a sheet. The best pictures show one whole object on a plain background, with space around it.'],
  ['Cut-out','The background goes','A small AI model called BiRefNet marks which pixels belong to the object. Everything else is thrown away, so the next model isn\'t confused by the floor or the wall.'],
@@ -459,6 +501,11 @@ const FILES=[
  ['tools/match_colours.py','Fixes the colors','Corrects a model\'s colors against the picture it came from. Needs no GPU.','When a prop looks too dark'],
  ['docs/learn/index.html','This page','The copy of this course that lives in the repo. Download the folder and open the file in a browser.','Whenever you like'],
  ['docs/RESEARCH.md','What we learned about better props','Two rounds of research: what to do, what to avoid, and how sure we are.','When you wonder why the plan changed'],
+ ['notebooks/03_practice_set.ipynb','Builds the practice set','Fetches ten free models on Kaggle and photographs them from every side. Needs no GPU. In Colab it saves them to your Drive instead.','To see how the answers are made'],
+ ['notebooks/04_sides_trial.ipynb','The small trial','Makes the same props in six ways, such as one photo, four matching sides and four that don\'t match, then scores them.','When you wonder if more pictures help'],
+ ['practice/set_01.json','The ten practice props','Which props we practice on, and which four stay hidden for the exam.','Now, it\'s short'],
+ ['tools/six_sides.py','The photographer','Takes matching pictures of any finished model in Blender.','When you want pictures of a model'],
+ ['tools/score_prop.py','The score sheet','Lines up a made prop with the real one, gives points, and says what\'s missing.','After making a practice prop'],
  ['notebooks/02_train_metallic.ipynb','Your first training run','Trains a small model that predicts metallic maps.','In phase 4'],
  ['workflows/trellis2_512.api.json','ComfyUI wiring, light','The same steps as notebook 01 in ComfyUI\'s own format. Programs read it, so you rarely need to.','Rarely'],
  ['workflows/trellis2_1024.api.json','ComfyUI wiring, detailed','The higher-detail version, with one extra shape round.','Rarely'],
@@ -475,7 +522,7 @@ const PHASE=[
  ['4. Your first trained model','Run notebook 02 on real materials and publish the result.','At least 30% less error than the simple rule on materials it has never seen.'],
  ['5. Change one part only','"Make only the lid metal." Also add a faster paid worker.','The hardest feature. We\'ll set its test when we get there.'],
  ['6. Optional: sharper textures','Try training UltraTex\'s method on an open base model.','Start with a one-hour speed test, then decide. Glaise3D looked at this and said no.']];
-const TODO=['Look at the train beside its picture in "Real results", then inside Unreal. Say what still bothers you most.','Open <code>blueprints/wooden_train.json</code> and find the wheels. Change one number in your head: what would happen?','Pick the next prop to rebuild: the wheelchair, or the play kitchen with its doors.','Choose one real size for it, such as the height of the seat. One true number fixes most scale mistakes.','Later: run notebook 02 with <code>SOURCE = "synthetic"</code>, then with the real data overnight.'];
+const TODO=['Look at the train beside its picture in "Real results", then inside Unreal. Say what still bothers you most.','Open <code>blueprints/wooden_train.json</code> and find the wheels. Change one number in your head: what would happen?','Pick the next prop to rebuild: the wheelchair, or the play kitchen with its doors.','Choose one real size for it, such as the height of the seat. One true number fixes most scale mistakes.','Later: run notebook 02 with <code>SOURCE = "synthetic"</code>, then with the real data overnight.','Read the "Scoring" chapter, then look at the four trains there. Would you give them the same order as the code?'];
 const QUIZ={
  ch3d:[['A steel barrel is painted blue. How metallic is the paint?',['Fully metallic, because the barrel is steel','Not metallic at all','Halfway'],1,'Light hits the paint first, and paint isn\'t metal. Only the bare, scratched steel is.'],
   ['In Unreal, the dents in your barrel stick out like bumps. What\'s wrong?',['Too few triangles','The UVs are broken','The normal map is the OpenGL kind'],2,'Unreal expects DirectX normals. Use the _normal_directx.png file.']],
@@ -483,6 +530,8 @@ const QUIZ={
   ['What does changing GRID from 512 to 1024 do?',['Makes the textures 1024 pixels wide','Gives the shape more detail and uses more memory','Makes 1,024 triangles'],1,'GRID sets how fine the 3D grid is. Texture size and triangle count have their own settings.']],
  chparts:[['A chair has 40 identical slats. Who should build them?',['AI, one picture for all of them','Code: make one slat and copy it','AI, 40 separate runs'],1,'Copies stay straight, equal and separate. AI tends to melt thin parts together.'],
   ['The builder says 11 wheels, but the blueprint needs 12. What do you do?',['Change the blueprint to 11','Ignore it if it looks fine','Fix the part that\'s missing'],2,'The check did its job. Lowering the bar would hide the mistake.']],
+ chscore:[['You give a tool six pictures from the web and the model gets worse. What\'s the most likely reason?',['Six is always too many','The pictures don\'t match each other','The tool is broken'],1,'Different light, size or even a different object confuses it. Matching sides help, mismatched ones hurt.'],
+  ['A new rule raises the score on the six practice props. When do we keep it?',['Right away','When it also helps on the hidden props','When it looks good on one prop'],1,'We tuned the rule on the six, so they can\'t judge it fairly. The hidden ones can.']],
  chtrain:[['Training loss keeps falling, but validation error starts rising. What\'s happening?',['It\'s learning well, so keep going','It\'s memorizing the examples','The GPU is too small'],1,'That\'s overfitting. Stop there and use the checkpoint with the best validation score.'],
   ['Why does notebook 02 also test a simple "pixel rule"?',['To make the network look good','To save GPU time','To prove the network learned something the easy way couldn\'t'],2,'A score means little alone. Beating a simple rival is the evidence.']],
  chgpu:[['TRELLIS.2 crashes on free Colab, although the T4 has enough VRAM. What\'s the likely cause?',['Too little system RAM','A slow internet connection','The picture is too big'],0,'Free Colab has about 12.7 GB, and our own runs used up to 12.2 GB. That\'s why we start on Kaggle.'],
@@ -494,7 +543,7 @@ const QUIZ={
 const G=[
  ['Dotted word','term','Using this page','Tap one and its meaning appears here. Every one is also in the glossary at the bottom.'],
  ['Mesh','mesh','3D','The shell of a 3D object, made of flat triangles joined at their corners.'],['Triangle (poly, face)','tri','3D','The smallest piece of a mesh. More triangles give a smoother shape but cost more to draw.'],
- ['Vertex','vertex','3D','A corner point where triangles meet. The plural is vertices.'],['Low-poly and high-poly','poly','3D','A light mesh for games, and a heavy one with all the detail. Detail is copied from the heavy one into maps for the light one.'],
+ ['Vertex','vertex','3D','A corner point where triangles meet. The plural is vertices.'],['Orthographic side (view)','view','3D','A picture taken straight from one side: front, left, back, right, top or bottom.'],['Low-poly and high-poly','poly','3D','A light mesh for games, and a heavy one with all the detail. Detail is copied from the heavy one into maps for the light one.'],
  ['Map (texture)','map','3D','A flat picture wrapped around a mesh. Each map stores one property, such as color or roughness.'],['UV','uv','3D','The address of each point of the mesh on the flat picture. U is across and V is up.'],
  ['UV unwrap','unwrap','3D','Cutting and flattening a mesh\'s surface to create its UVs.'],['Seam','seam','3D','A line where the surface was cut to lay it flat. Textures can visibly break there.'],
  ['PBR','pbr','3D','Physically based rendering. Describing a surface by real properties, so it looks right in any light.'],['Base color (albedo)','base','3D','The color of a surface with no light or shadow in it.'],
@@ -513,7 +562,7 @@ const G=[
  ['Comfy Tatami','tatami','AI','An open model that turns one flat texture into five maps. It doesn\'t make metallic, and that\'s the gap notebook 02 fills.'],['UltraTex','ultratex','AI','A 2026 method for very sharp textures on meshes. Its code is open, but its released models aren\'t for commercial use.'],
  ['Dataset','dataset','Training','The examples a model learns from.'],['MatSynth','matsynth','Training','About 5,700 training materials with full maps, mostly free to use. Notebook 02 learns from part of it.'],['TexVerse','texverse','Training','A set of about 859,000 textured 3D objects. Each has its own licence, so it has to be filtered.'],
  ['Loss','loss','Training','One number for how wrong the model is. Training tries to lower it.'],['Learning rate','lr','Training','How big each adjustment is. Too small is slow, too big never settles.'],['Epoch','epoch','Training','One full pass over the training examples.'],['Batch','batch','Training','The group of examples used for one adjustment. Bigger batches need more VRAM.'],
- ['Validation set','val','Training','Examples kept aside to check progress while training.'],['Test set','test','Training','Examples used once, at the end, for an honest score.'],['Overfitting','overfit','Training','Memorizing the examples instead of learning the pattern.'],['Baseline','baseline','Training','A simple method that a model has to beat to be worth using.'],
+ ['Validation set','val','Training','Examples kept aside to check progress while training.'],['Ground truth','truth','Training','The real answer that a result is compared with. For our practice props, that\'s the original model.'],['Test set','test','Training','Examples used once, at the end, for an honest score.'],['Overfitting','overfit','Training','Memorizing the examples instead of learning the pattern.'],['Baseline','baseline','Training','A simple method that a model has to beat to be worth using.'],
  ['Checkpoint','ckpt','Training','A saved copy of the model during training, so you can resume or go back.'],['Fine-tuning','finetune','Training','Training an existing model a little more on your own examples.'],['LoRA','lora','Training','A small add-on that changes a big model\'s behavior without retraining all of it. Cheaper, and the file is small.'],['IoU','iou','Training','Overlap between the predicted area and the true area. 1 is perfect, 0 is no overlap.'],
  ['GPU','gpu','Computers','A chip that does thousands of small sums at once. AI and games both rely on it.'],['VRAM','vram','Computers','Memory on the GPU. If a model doesn\'t fit, it crashes or slows down badly.'],['System RAM','ram','Computers','The computer\'s ordinary memory.'],['CUDA','cuda','Computers','NVIDIA\'s system for running code on its GPUs. Most AI tools expect it.'],
  ['T4, L4, A100','cards','Computers','NVIDIA data-center GPUs with 16 GB, 24 GB, and 40 or 80 GB of memory. Each is faster than the one before.'],['Kaggle','kaggle','Computers','Google\'s data science site with free GPU notebooks. Our first choice.'],['Colab','colab','Computers','Google\'s notebook service. Free with limits, or cheap by the hour.'],['Modal','modal','Computers','A service that runs your code on a GPU only when called. Planned for phase 5.'],

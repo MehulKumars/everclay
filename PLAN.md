@@ -50,7 +50,8 @@ Your laptop might also do it: Glaise3D made 512 models on an 8 GB RTX 5060 lapto
 |---|---|---|
 | Code, docs, notebooks, workflows | This GitHub repo | Small text files, full history |
 | Training data and checkpoints | Google Drive (5 TB) | Colab can open it directly. Notebook 02 already saves there on Colab |
-| Kaggle run results | Kaggle's output folder (20 GB), then download | Kaggle has no built-in Drive folder |
+| Practice props and trial results | Kaggle: a notebook's output (20 GB), or a private dataset (200 GB in total) | Next to the GPU. Kaggle has no built-in Drive folder, so data comes straight from the source and never passes through the PC |
+| A second copy of the practice set, if wanted | Google Drive | Run notebook 03 in Colab. It saves there after the owner allows it |
 | Finished model weights | Hugging Face | Made for large files, and where people look for models |
 | Base models such as TRELLIS.2 | Nowhere: download each run | About 8 GB from Hugging Face, always the right version |
 
@@ -129,6 +130,40 @@ Not covered: the carriages are not hooked together, nobody has pushed or dropped
 - **Pass:** at least 7 of the nine props accepted by the owner, seen side by side with the input picture, and at least 3 of them working in Unreal. I chose that bar.
 - **If it fails:** ship only the kinds of props that pass, and say so openly.
 
+### Phase 1c · Practice where the answer is known
+**Why:** without a real model to compare with, "better" is a feeling. Here code scores every try.
+
+1. **Practice set** (`practice/set_01.json`): ten CC0 props from Poly Haven, 57 MB in total. Six to learn from, four hidden for the exam. Each kind of prop is in both groups.
+2. **Pictures** (`tools/six_sides.py`): six matching sides and one normal photo angle of each.
+3. **Score** (`tools/score_prop.py`): lines the made prop up with the real one, then gives marks for shape, surface, outline, color and material, and says what is missing or invented.
+4. **Rule:** change one thing at a time. Keep it only if most of the six get better by more than a second random seed moves the score, then confirm on the hidden four.
+
+**First question: do more pictures help?** Notebook 04 makes each prop in six ways: one photo with TRELLIS.2, then Pixal3D with the front only, four matching sides, the same four with another seed, left and right swapped, and sides that do not match in size and light.
+
+What others found:
+- With perfectly matching pictures, going from 4 to 6 sides raised shape overlap from 0.747 to 0.766, and 14 sides gave 0.778 ([study](https://arxiv.org/abs/2411.10947)). So four gives most of the gain.
+- Tripo and Pixal3D take front, left, back and right only. There is no slot for top or bottom.
+- "Left" means the prop's own left. Our first version had this backwards.
+- Mismatched pictures do harm, according to several teams. We found no controlled test of one real picture against the same picture plus invented sides.
+
+**The score, tested on our own train**
+
+| Copy | Score |
+|---|---|
+| Exact copy; also turned, moved and 3.7 times bigger | 99.1 |
+| One carriage removed | 90.0, and `whole_piece_missing` is raised |
+| Colors removed | 81.8 |
+| Crumpled surface | 81.7 |
+| Our first AI-made train | 70.2 |
+| A plain box | 36.6 |
+| A toy rabbit | 16.2 |
+
+The weights are our choice and have not been compared with the owner's eye. Use the total to compare tries at the same prop only.
+
+- **Pass:** the trial runs on a T4, and four matching sides beat one photo on at least 5 of the 6 learning props by more than the seed noise. I chose that bar.
+- **If it fails:** stay with one photo, and put the effort into blueprints.
+- **Memory:** four pictures need roughly 11 to 13 GB of extra system RAM by our reading of the code. Not measured yet.
+
 ### Phase 2 · The tool your agent can call
 - MCP server with `build_prop`, `generate_3d`, `job_status`, `search_library` and `import_to_unreal`.
 - Kaggle worker using Kaggle's official command-line tool: `kernels push` starts a GPU run, `kernels status` checks it, `kernels output` downloads the result.
@@ -196,5 +231,6 @@ There is ready-made code for this. One project used 188 shoe models and 11.8 hou
 - What people say on Reddit: it refused our tools, so it is missing from the research.
 - The color matching inside a real Kaggle run. It was rehearsed on a PC with saved results, only with pictures on plain white backgrounds.
 - Notebook 02 on a real GPU with the real dataset.
+- Pixal3D in our setup. Notebook 04 was rehearsed on a PC with stand-in models only.
 - Kaggle's terms on commercial use. The page would not load, so read it before selling anything made there.
 - How good TRELLIS.2 texturing is on Blender models with hard edges.

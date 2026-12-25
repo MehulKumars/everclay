@@ -9,7 +9,7 @@ Collision comes from the blueprint: one convex shape per listed part, or the box
 import bpy, bmesh, json, math, pathlib, shutil, sys
 from mathutils import Matrix, Vector
 
-plan_path, built, out = [pathlib.Path(a) for a in sys.argv[sys.argv.index('--') + 1:][:3]]
+plan_path, built, out = [pathlib.Path(a).resolve() for a in sys.argv[sys.argv.index('--') + 1:][:3]]
 plan = json.loads(plan_path.read_text(encoding='utf-8')); name = plan['name']; CM = .01
 out.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)

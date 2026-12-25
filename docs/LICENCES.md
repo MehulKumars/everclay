@@ -17,7 +17,9 @@ Checked on 24 and 25 December 2026. This is a working summary, not legal advice.
 | BiRefNet | Background removal | MIT | |
 | CuMesh, FlexGEMM | TRELLIS.2 helpers | MIT | |
 | Sensei environment workflow | Scene building | MIT | Marso's skills and plugins are separate |
-| Poly Haven, ambientCG | Surface pictures for baking | CC0 | No credit needed |
+| Poly Haven, ambientCG | Surface pictures for baking. Poly Haven's models are our practice set | CC0 | No credit needed |
+| Google Scanned Objects | Possible bigger practice set | CC BY 4.0 | Credit Google. Color only, no roughness or metal |
+| Megascans, from Fab | Surfaces and nature scans | Fab Standard Licence | Usable outside Unreal and in sold projects. Do not pass the raw files on, so never in a public repo or dataset. Anything tagged NoAI may not be used to train or feed generative AI. Quixel says its own assets may be used for AI training |
 | CoACD | Collision shapes for free-form parts | MIT | |
 | Khronos glTF Asset Auditor | Checking UVs and textures | Apache-2.0 | Not tried yet |
 | Code Any Shape code and weights | Optional test in phase 1b | Apache-2.0 | It writes programs: run them in a sandbox only |
@@ -33,11 +35,13 @@ Checked on 24 and 25 December 2026. This is a working summary, not legal advice.
 | UltraTex weights | Built on FLUX.2 klein 9B and FLUX.1-dev, both non-commercial |
 | UltraTex port to Qwen-Image 2.1 | The port is MIT, but Qwen-Image **2.1** is non-commercial |
 | CHORD (Ubisoft) | Research only |
+| Amazon Berkeley Objects | CC BY-NC 4.0 |
+| Digital Twin Catalog (Meta) | Its licence was changed to rule out selling |
 | Dust 9B | CC BY-NC 4.0 |
 
 ## Check each item
 
-- **Pixal3D:** its model page says MIT and also blocks EU users. A question about commercial use is open and unanswered ([issue 33](https://github.com/TencentARC/Pixal3D/issues/33)). Not used until that is settled.
+- **Pixal3D:** private tests only for now. Its licence is plain MIT, and its NOTICE file says that covers the model weights. But its model page still blocks EU users, and a question about that and about selling results is unanswered ([issue 33](https://github.com/TencentARC/Pixal3D/issues/33), checked again on 25 December 2026). Do not ship it until that is settled.
 - **Ministry of Flat (UV tool):** free for commercial meshes, but our notes say it may not run in a cloud service or be shipped with a product. Read its licence before using it.
 - **TexVerse:** each object has its own licence. About 82% are CC-BY or CC0; about 15% are non-commercial. Filter with `metadata.json`.
 - **G-buffer TexVerse:** its card says CC0, but it was rendered from TexVerse objects that mostly are not. Filter by the original object's licence.

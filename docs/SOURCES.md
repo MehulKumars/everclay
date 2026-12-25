@@ -67,6 +67,19 @@ Two rounds of research: five researchers with briefed topics, then 14 with neutr
 | TexVerse licence counts | [Dataset card](https://huggingface.co/datasets/YiboZhang2001/TexVerse) |
 | G-buffer TexVerse: 351,847 assets in 256 archives | [Dataset card](https://huggingface.co/datasets/YiboZhang2001/G-buffer-TexVerse) |
 
+## Practice props and side pictures
+
+| Claim | Source |
+|---|---|
+| Poly Haven: 522 models, CC0, open listing | [API](https://api.polyhaven.com), [licence](https://polyhaven.com/license), counted on 25 December 2026 |
+| Google Scanned Objects: 1,030 items, CC BY 4.0 | [Hugging Face copy](https://huggingface.co/datasets/hugging-3d/google-scanned-objects) (21.9 GB, no login) |
+| Megascans free again, AI training allowed | [Quixel, 5 November 2026](https://quixel.com/news/update-megascans-are-going-free-again) |
+| Fab licence: not tied to Unreal, no passing on, NoAI rule | [Fab licence](https://www.fab.com/eula), read on 25 December 2026 |
+| 4, 6, 8 and 14 sides: overlap 0.747, 0.766, 0.769, 0.778 | [Study, table 6](https://arxiv.org/abs/2411.10947) |
+| Pixal3D: four sides, 20 degree camera, MIT | [Repo](https://github.com/TencentARC/Pixal3D), and ComfyUI's code at the commit pinned in notebook 01 |
+| Kaggle: 200 GB per dataset and for all private ones, 20 GB of output, no Drive connector among its listed sources | [Datasets](https://www.kaggle.com/docs/datasets), [notebooks](https://www.kaggle.com/docs/notebooks) |
+| Score sheet results | Our own runs of `tools/score_prop.py`, 25 December 2026 |
+
 ## Unreal
 
 | Claim | Source |

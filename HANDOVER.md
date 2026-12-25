@@ -45,6 +45,21 @@ It builds separate named parts, checks them, unwraps them onto one sheet, bakes 
 - **Known gaps in the checks:** wheels are always placed on the ground line, so the ground check cannot fail yet. Nothing checks wheels against the body, and overlap uses boxes around each body, not its exact shape.
 - **Tested on** the wooden train only, with Blender 4.5.14. A copy with one carriage removed was refused, as it should be.
 
+## Scoring against a real model
+
+```bash
+blender -b --factory-startup -P tools/six_sides.py -- real.glb out_folder name 1024
+python tools/score_prop.py out_folder/truth.glb made.glb report.json
+```
+
+- **Read the flags before the total.** A whole missing carriage costs only 10 points, so check `whole_piece_missing` and `missing` first.
+- **Never tune on the `hidden` props** in `practice/set_01.json`. Use them once, to confirm a rule.
+- **Always run a second seed.** A gain smaller than the change between two seeds is luck.
+- **`left` is the prop's own left** (+X, with the front facing -Y in Blender). Pixal3D means the same.
+- **Every side needs the same scale.** Do not crop each side to fill its picture. `six_sides.py` uses Pixal3D's own camera: 20 degrees, 3.119 prop sizes away.
+- **The score only handles upright props**, turned any way around the up axis.
+- Notebooks 03 and 04 carry copies of both tools. `tests/test_repo.py` fails if they differ.
+
 ## Moving parts in Unreal
 
 ```bash
