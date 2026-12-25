@@ -67,6 +67,13 @@ Two rounds of research: five researchers with briefed topics, then 14 with neutr
 | TexVerse licence counts | [Dataset card](https://huggingface.co/datasets/YiboZhang2001/TexVerse) |
 | G-buffer TexVerse: 351,847 assets in 256 archives | [Dataset card](https://huggingface.co/datasets/YiboZhang2001/G-buffer-TexVerse) |
 
+## Unreal
+
+| Claim | Source |
+|---|---|
+| Small bodies get extra inertia: on by default, distance 20 cm measured from the center, can be set per body | Unreal 5.9.0 source, installed with the engine: `Chaos/MassConditioning.cpp`, `PBDRigidsEvolutionGBF.cpp`, `BodyInstance.h` |
+| Rolling distances, sizes, triangle counts | Our own runs of `tools/unreal_roll_test.py` and `tools/unreal_import.py`, 25 December 2026 |
+
 ## Licences
 
 [nvdiffrast](https://raw.githubusercontent.com/NVlabs/nvdiffrast/main/LICENSE.txt) · [Hunyuan3D 2.1](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/main/LICENSE) · [DINOv3](https://ai.meta.com/resources/models-and-libraries/dinov3-license) · [FLUX.2 klein](https://bfl.ai/blog/flux2-klein-towards-interactive-visual-intelligence) · [Qwen-Image-Edit-2509](https://huggingface.co/Qwen/Qwen-Image-Edit-2509) · [Qwen-Image 2.1](https://latenode.com/ai-trends/qwen-image-2-1-commercial-licence) (second-hand) · [CHORD](https://huggingface.co/Ubisoft/ubisoft-laforge-chord/blob/main/README.md) · [3DGenStudio](https://raw.githubusercontent.com/visualbruno/3DGenStudio/main/LICENSE)

@@ -1,0 +1,699 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>How Everclay works</title>
+<meta name="claude:search" content="An interactive beginner's guide to the Everclay project, which turns a picture into a game-ready 3D object. Readers step a 3D barrel through every stage, see the first real props before and after and one rolling in Unreal, take apart a toy train built from its parts list, switch texture maps on and off, train a tiny model live, take short quizzes and search a glossary. Clay-pink and cobalt course page on 3D, AI, game physics, training, GPUs, code, licences and the roadmap.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body,.plain{--bg:light-dark(#fff,#191112);--ink:light-dark(#2a1620,#f8ebe6);--mute:light-dark(#6d5560,#c3aba8);--card:light-dark(#fbe9e2,#2b1c1c);--line:light-dark(#e2c6bc,#4d3533);--act:light-dark(#2338d8,#a3aeff);--on:light-dark(#fff,#191112)}
+.clay{--bg:light-dark(#f2b9a4,#5b2d24);--ink:light-dark(#2a1620,#ffeee7);--mute:light-dark(#573540,#efc7ba);--card:light-dark(#f9d8cb,#74402f);--line:light-dark(#d48f77,#96594a);--act:light-dark(#1d2fc4,#c9d0ff);--on:light-dark(#fff,#2a1620)}
+.blue{--bg:light-dark(#2338d8,#17247f);--ink:#fff;--mute:#d9deff;--card:light-dark(#1a2bb0,#0f195c);--line:light-dark(#6474f0,#3c4bb8);--act:#ffc4b0;--on:#2a1620}
+.dark{--bg:light-dark(#2a1620,#0d0709);--ink:#fff0ea;--mute:#dcbdb8;--card:light-dark(#3d2430,#221419);--line:#6b4854;--act:#ffb79f;--on:#2a1620}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.58 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
+.band{background:var(--bg);color:var(--ink);padding-block:clamp(36px,5vw,76px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}
+h1,h2,h3,.big{font-family:Gabarito,"Trebuchet MS",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.2vw,60px);font-weight:800}
+h2{font-size:clamp(30px,3.7vw,44px);font-weight:800;max-width:20em}
+h3{font-size:22px;font-weight:600;margin:34px 0 8px}
+p{margin:10px 0;max-width:68ch}.lead{font-size:19px;line-height:1.5}
+a{color:var(--act)}small,.note{color:var(--mute);font-size:14.5px}
+b,strong{font-weight:600}code{font:.9em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+ul,ol{padding-left:1.25em;max-width:70ch}li{margin:6px 0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border:2px solid var(--act);border-radius:10px;background:var(--act);color:var(--on);font-weight:600}
+.btn.alt{background:none;color:var(--ink);border-color:var(--line)}
+.btn[aria-pressed=true]{background:var(--act);color:var(--on);border-color:var(--act)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.t{all:unset;cursor:pointer;text-decoration:underline dotted 2px;text-underline-offset:4px;text-decoration-color:var(--act)}
+.t:focus-visible{outline:3px solid var(--act)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;border-bottom:1px solid var(--line);background:var(--bg);display:flex;gap:4px;padding:8px max(5vw,16px,env(safe-area-inset-right,0px)) 8px max(5vw,16px,env(safe-area-inset-left,0px));overflow-x:auto}
+nav a{flex:none;padding:9px 12px;min-height:44px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px}
+nav a.on{background:var(--ink);color:var(--bg)}nav a.done::after{content:" ✓"}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px);align-items:start}
+.hero .two{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}
+.stage{position:relative;border-radius:18px;background:var(--card)}
+.stage canvas.gl{display:block;width:100%;height:clamp(300px,50vh,520px);touch-action:pan-y;cursor:grab;border-radius:18px}
+.stage .flat{position:absolute;right:12px;bottom:12px;width:clamp(96px,26%,150px);border-radius:8px;border:2px solid var(--ink)}
+.stage .hint{position:absolute;left:14px;bottom:10px;font-size:14px;color:var(--mute);pointer-events:none}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin:0}
+.steps button{flex:none;min-height:44px;padding:6px 13px;border-radius:9px;border:2px solid var(--line);background:none;font-weight:500;font-size:15px}
+.steps button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#now{min-height:9em;margin-top:22px}#now h3{margin:0 0 6px;font-size:26px}
+.panel{background:var(--card);border-radius:14px;padding:18px 20px}
+.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.maps button{padding:0 0 8px;border:3px solid var(--line);border-radius:12px;background:var(--card);text-align:center;font-weight:600;font-size:15px;overflow:hidden;opacity:.62}
+.maps button[aria-pressed=true]{border-color:var(--act);opacity:1}
+.maps canvas{display:block;width:100%;aspect-ratio:1;margin-bottom:6px}
+.maps i{display:block;font-style:normal;font-weight:400;font-size:13.5px;color:var(--mute)}
+input[type=range]{width:100%;height:44px;accent-color:var(--act)}
+table{border-collapse:collapse;width:100%;margin:16px 0}th{text-align:left;font-weight:600;color:var(--mute);font-size:14.5px}th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--w,300px)),1fr));gap:10px clamp(20px,3vw,44px);margin-top:18px}
+.cols h3{margin:14px 0 4px;font-size:20px}.cols p{margin:0}
+.big{font-size:clamp(32px,4.4vw,52px);font-weight:800;color:var(--act)}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 14px;align-items:center;margin:10px 0}
+.bar div{position:relative;height:34px;background:var(--card);border-radius:6px}
+.bar div i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--ink);font-style:normal}
+.bar.ok div i{background:var(--act)}
+.bar div em{position:absolute;top:-5px;bottom:-5px;border-left:3px dashed var(--ink)}
+.bar div s{position:absolute;right:10px;top:4px;text-decoration:none;font-weight:600}
+.pix{width:100%;max-width:300px;image-rendering:pixelated;border-radius:12px;display:block;background:#fff}
+#plot,#loss{display:block;width:100%;border-radius:12px;background:var(--card)}#plot{height:320px}#loss{height:120px}
+.fig3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}.fig3 b{display:block;font:800 30px/1.1 Gabarito,sans-serif}.fig3 span{font-size:14px;color:var(--mute)}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;font-weight:600;gap:4px;font-size:15px;line-height:1.25;margin-top:22px}
+.lanes span{background:var(--card);border-radius:9px;padding:10px 4px}
+.seq{background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),var(--line) calc(12.5% - 1px) calc(12.5% + 1px),transparent calc(12.5% + 1px) 25%)}
+.seq button{all:unset;cursor:pointer;display:block;box-sizing:border-box;width:100%;padding:12px 0 14px;opacity:.72}
+.seq button.on{opacity:1;background:color-mix(in srgb,var(--act) 20%,transparent)}
+.seq button:focus-visible{outline:3px solid var(--act)}
+.seq span{display:block;font-size:14.5px;line-height:1.3;margin-bottom:8px}.seq span u{text-decoration:none;background:var(--bg);padding:1px 6px;border-radius:5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.seq i{display:block;position:relative;height:3px;background:var(--act)}
+.seq i::after{content:"";position:absolute;top:-6px;border:7.5px solid transparent}
+.seq i.r::after{right:-2px;border-right:0;border-left-color:var(--act)}.seq i.l::after{left:-2px;border-left:0;border-right-color:var(--act)}
+.seq i.me{height:14px;border-radius:9px}.seq i.me::after{display:none}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pills span{padding:5px 13px;border-radius:99px;border:2px solid var(--line);font-size:15px}.pills .on{background:var(--act);color:var(--on);border-color:var(--act);font-weight:600}
+.tree{display:grid;gap:3px}.tree button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:9px 12px;border-radius:8px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.tree button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tree button:focus-visible{outline:3px solid var(--act)}
+#file{position:sticky;top:90px}
+.quiz{margin-top:38px;border-top:3px solid var(--ink);padding-top:16px}.quiz h3{margin:0 0 4px}.quiz .q{margin:14px 0 22px}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 48px}.quiz h3,.quiz .got{grid-column:1/-1}.quiz .q button{display:block;width:100%;max-width:40em;text-align:left;margin:7px 0;padding:10px 14px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:none}
+.quiz .q .yes{border-color:var(--act);background:var(--act);color:var(--on)}.quiz .q .no{text-decoration:line-through;opacity:.7}
+.got{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.got input,.todo input{width:24px;height:24px;flex:none;accent-color:var(--act)}
+.todo{display:grid;gap:4px;margin:16px 0}.todo label{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.todo span{max-width:66ch}
+.phase{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,1fr);gap:6px 28px;padding:18px 0;border-bottom:1px solid var(--line)}.phase h3{margin:0}.phase p{margin:0}
+.phase.here{background:var(--card);margin-inline:-16px;padding-inline:16px;border-radius:14px;border:0}
+.yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 48px}.yn li{margin:10px 0}
+#find{width:100%;max-width:520px;min-height:50px;padding:10px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--bg)}
+dl{columns:2 330px;column-gap:48px;margin:20px 0 0}dl div{break-inside:avoid;padding:11px 0;border-bottom:1px solid var(--line);scroll-margin-top:90px}dt{font-weight:600}dd{margin:2px 0 0}
+#pop{position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;background:#2a1620;color:#fff0ea;border-radius:14px;padding:14px 60px 16px 18px;box-shadow:0 8px 30px #0006}
+#pop button{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px}#pop b{font:600 20px Gabarito,sans-serif}#pop p{margin:4px 0 0}
+@media(max-width:800px){.two,.hero .two,.yn{grid-template-columns:minmax(0,1fr)}.hero .stagewrap{order:-1}.hero .in{margin-top:-14px}.phase{grid-template-columns:minmax(0,1fr)}#file{position:static}.stage canvas.gl{height:clamp(260px,42vh,400px)}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,1fr)}.lanes{font-size:13px}.fig3 b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin:22px 0}.shots.pair{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:12px;background:#fff}figcaption{margin-top:8px;font-size:15px;line-height:1.45}figcaption b{display:block;font-size:17px}
+.checks{list-style:none;padding:0;margin:8px 0 0}.checks li{display:flex;gap:10px;margin:8px 0}.checks b{flex:none;width:3.6em}.checks .bad{color:var(--ink);background:var(--bg);border-radius:8px;padding:6px 8px;margin-inline:-8px}
+#part{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border-radius:10px;padding:12px 14px;margin:10px 0 0;overflow-wrap:anywhere}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<header class="band clay hero" id="top"><div class="in">
+ <div class="two">
+  <div>
+   <h1>How Everclay works</h1>
+   <p class="lead">A picture goes in. A 3D object you can use in a game comes out. Walk this barrel through every stage.</p>
+   <div id="now" aria-live="polite"></div>
+  </div>
+  <div class="stagewrap">
+   <div class="stage"><canvas class="gl" id="gl1" tabindex="0" aria-label="3D barrel. Drag or use the arrow keys to turn it."></canvas><canvas class="flat" id="flat1" width="256" height="256" hidden></canvas><span class="hint">Drag to turn</span></div>
+   <div class="steps" id="steps" style="margin-top:12px"></div>
+   <div class="row" style="margin:4px 0 0"><button class="btn alt" id="prev">Back</button><button class="btn" id="next">Next stage</button></div>
+  </div>
+ </div>
+ <p class="note">I drew this barrel with code to show the stages. For what Everclay has really made so far, good and bad, see the <a href="#chmade">real results</a>. Page updated 25 December 2026.</p>
+</div></header>
+
+<nav id="nav" aria-label="Chapters"></nav>
+
+<main>
+<section class="band plain" id="big"><div class="in">
+ <h2>The whole project in one minute</h2>
+ <p class="lead">Everclay is a free, open tool that makes 3D game assets. You ask an AI agent for "a rusty oil barrel", and it ends up in Unreal with the right shape, textures and materials.</p>
+ <div class="cols">
+  <div><h3>What it's made of</h3><p>AI models other people have already released, ordinary 3D software, and our own code joining them up. The joining is what we build.</p></div>
+  <div><h3>Why bother</h3><p>Marso is a hosted service that charges credits. Glaise3D is free but runs on your own NVIDIA card. Everclay should be free, work without your own GPU, and connect straight to Blender and Unreal.</p></div>
+  <div><h3>Where it stands</h3><p>The pipeline runs on a free GPU and has made nine props. They weren't good enough, so quality comes first now. The new way is to <a href="#chparts">plan the parts, then build them</a>. Its first prop, a toy train, already rolls in Unreal.</p></div>
+ </div>
+ <h3>How to use this page</h3>
+ <p>Go chapter by chapter. Tap any <button class="t" data-t="term">dotted word</button> for a plain explanation. Each chapter ends with a short quiz, and you can tick it off when it makes sense. Ticks are saved in this browser only.</p>
+</div></section>
+
+<section class="band dark" id="chmade"><div class="in">
+ <h2>The first nine props weren't good enough, so we changed the method</h2>
+ <p class="lead">On 25 December, notebook 01 made nine props on Kaggle's free GPU, in about 1.5 to 5 minutes each. Nothing crashed. But the wheelchair's spokes were a tangle, and the toy train lost a carriage.</p>
+ <div class="shots">
+  <figure><img src="img/train_picture.jpg" width="900" height="500" alt="Photo of a worn wooden toy train with an engine and three carriages on a track"><figcaption><b>The picture</b>An engine and 3 carriages. The wheels rest on the track.</figcaption></figure>
+  <figure><img src="img/train_one_ai_run.jpg" width="900" height="500" alt="Generated train with two carriages and wheels fused into the track"><figcaption><b>One AI run</b>2 carriages, with 3 wheels a side. Wheels melted into the track. About 50,000 triangles.</figcaption></figure>
+  <figure><img src="img/train_from_parts_list.jpg" width="900" height="500" alt="Train built from a parts list with three carriages and separate wheels"><figcaption><b>Built from a parts list</b>3 carriages and 16 separate wheels. 11,632 triangles. The paint still looks less real than the picture.</figcaption></figure>
+ </div>
+ <div class="shots pair">
+  <figure><img src="img/wheel_one_ai_run.jpg" width="700" height="700" alt="Wheelchair wheel with tangled, web-like spokes"><figcaption><b>One AI run</b>The spokes form a web, and the wheel is part of the chair.</figcaption></figure>
+  <figure><img src="img/wheel_by_code.jpg" width="700" height="700" alt="Wheelchair wheel with 24 straight spokes"><figcaption><b>Wheel built by code</b>All 24 spokes reach the hub and the rim, and the wheel turns.</figcaption></figure>
+ </div>
+ <h3>Why this happens</h3>
+ <p>The AI model turns a picture into one surface. It has no idea that a wheel is a thing, that a train has three carriages, or that a spoke must reach the rim. It copies the look and guesses the rest.</p>
+ <h3>What we measured on the nine props</h3>
+ <table class="stack"><thead><tr><th>What</th><th>Found</th><th>What you see</th></tr></thead><tbody>
+ <tr><td><b>Roughness</b></td><td>Nearly one value on every prop</td><td>Everything shines the same way, so it looks like plastic</td></tr>
+ <tr><td><b>UV pieces</b></td><td>90 to 1,416 per prop, many under 16 pixels wide</td><td>Blurry patches and wasted texture</td></tr>
+ <tr><td><b>Metallic</b></td><td>Wrong on one prop, the TV trolley</td><td>A surface that's neither metal nor plastic</td></tr>
+ <tr><td><b>Edges</b></td><td>Shading smoothed across every corner</td><td>Boxes that look like pillows</td></tr>
+ <tr><td><b>Color</b></td><td>Mostly too dark. Our color tool cut the average error by half</td><td>Fixed on this PC. A test inside Kaggle is waiting in line</td></tr></tbody></table>
+ <h3>The new train works in Unreal</h3>
+ <p>We put it in an empty test project in Unreal 5.9 and measured it there. Sizes, triangles and collision shapes all arrived exactly as planned.</p>
+ <div class="shots pair">
+  <figure><img src="img/unreal_rest.jpg" width="900" height="437" loading="lazy" alt="The toy train standing on its track inside Unreal Engine"><figcaption><b>Standing on its track</b>It moves less than 1 mm, then stays still.</figcaption></figure>
+  <figure><img src="img/unreal_slope.jpg" width="900" height="662" loading="lazy" alt="Two copies of the train on slopes. The front one has rolled down, the back one has not"><figcaption><b>On a gentle slope for 1.5 seconds</b>The front train rolled about 50 cm. The back one has locked wheels and stayed put, so we know the wheels do the work.</figcaption></figure>
+ </div>
+ <table class="stack"><thead><tr><th>Question</th><th>Measured in Unreal</th></tr></thead><tbody>
+ <tr><td><b>Do the wheels roll or slide?</b></td><td>They roll. The distance matches the turning within 1%</td></tr>
+ <tr><td><b>Do the wheels stay on their axles?</b></td><td>Yes, within a hundredth of a millimeter</td></tr>
+ <tr><td><b>Does it roll as far as it should?</b></td><td>About 71 to 74% of the perfect distance. The invisible wheel shape has 64 flat sides, and each one costs a little speed</td></tr></tbody></table>
+ <p><b>What we learned:</b> with Unreal's normal settings, the train covered only a quarter of the perfect distance. A plain ball was slow too, so the train wasn't to blame. Unreal makes very small objects harder to spin, to keep them calm. Switching that off for the train's parts fixed it. The checkbox is called Inertia Conditioning.</p>
+ <p><b>Not done yet:</b> the carriages aren't hooked together, so each one rolls by itself. And we've only tried one prop.</p>
+
+</div></section>
+
+<section class="band plain" id="ch3d"><div class="in">
+ <h2>A 3D object is a shell plus a stack of pictures</h2>
+ <p class="lead">The shell is the <button class="t" data-t="mesh">mesh</button>: thousands of flat triangles. The pictures are <button class="t" data-t="map">maps</button>, wrapped around the shell. Each one answers a single question about the surface.</p>
+ <div class="two" style="margin-top:26px">
+  <div><div class="stage"><canvas class="gl" id="gl2" tabindex="0" aria-label="3D barrel you can change with the map buttons"></canvas><span class="hint">Drag to turn</span></div>
+   <label for="tri" style="display:block;margin-top:12px"><b id="triN"></b> in the shell</label><input type="range" id="tri" min="6" max="64" value="28">
+   <div class="row" style="margin-top:0"><button class="btn alt" id="wire" aria-pressed="false">Show triangles</button><button class="btn alt" id="flip" aria-pressed="false">Flip normal's green</button></div>
+  </div>
+  <div><p style="margin-top:0"><b>Tap a map to switch it off or on.</b> Watch what the barrel loses.</p><div class="maps" id="maps"></div><div class="panel" id="mapinfo" style="margin-top:14px" aria-live="polite"></div></div>
+ </div>
+ <h3>UVs: the sewing pattern</h3>
+ <p>A picture is flat and a barrel isn't. <button class="t" data-t="uv">UVs</button> solve that. Imagine cutting the barrel's skin along a few lines and laying it flat, like a sewing pattern. Every point on the shell now has an address on the flat picture. In the maps above, the wide block is the barrel's side and the two circles are its lids.</p>
+ <p>Good UVs waste little space and hide their cuts, called <button class="t" data-t="seam">seams</button>. That's why the plan has a rule: <b>if a mesh already has good UVs, never redo them.</b> Every texture made for it would stop lining up.</p>
+ <h3>Three things that trip people up</h3>
+ <div class="cols">
+  <div><h3>Dents look like bumps</h3><p>There are two styles of normal map, and their green channel is opposite. Blender uses <button class="t" data-t="opengl">OpenGL</button>, Unreal uses DirectX. Press "Flip normal's green" and look at the dents. Notebook 01 saves both versions.</p></div>
+  <div><h3>Everything looks too shiny or too dull</h3><p>Only base color is a real picture. The other maps are numbers stored as pixels. If Unreal treats them as color, it bends the numbers. Turn <button class="t" data-t="srgb">sRGB</button> off for metallic, roughness, normal and AO.</p></div>
+  <div><h3>Which file is which</h3><p>A <button class="t" data-t="glb">GLB</button> is one file with the mesh and its maps packed together. PNGs are the separate maps. FBX is the older format many game tools use.</p></div>
+ </div>
+ <div class="quiz" data-q="ch3d"></div>
+</div></section>
+
+<section class="band blue" id="chai"><div class="in">
+ <h2>The AI starts with pure noise and cleans it up</h2>
+ <div class="two" style="margin-top:22px">
+  <div>
+   <p class="lead" style="margin-top:0">A <button class="t" data-t="model">model</button> is a huge set of numbers tuned on examples. TRELLIS.2, the one we use, has about 4 billion. It was trained by adding noise to 3D objects and learning to undo it.</p>
+   <p>To make something new, you hand it random noise plus your picture. It removes a little noise at a time, always moving toward something that fits the picture. This is <button class="t" data-t="diffusion">diffusion</button>. Drag the slider to see the idea.</p>
+   <label for="noise"><b id="noiseN"></b></label><input type="range" id="noise" min="0" max="12" value="5">
+   <p class="note">This is a flat drawing of the idea. The real model does it in 3D.</p>
+  </div>
+  <div><canvas class="pix" id="pix" width="60" height="60" role="img" aria-label="A barrel appearing out of noise"></canvas></div>
+ </div>
+ <h3>TRELLIS.2 does this three times</h3>
+ <div class="cols">
+  <div><p class="big">12 steps</p><p><b>Rough blocks.</b> Which cells of a small 32 × 32 × 32 grid are solid?</p></div>
+  <div><p class="big">20 steps</p><p><b>Exact shape.</b> Those blocks are refined on a finer grid of 512. That's the <code>GRID = 512</code> setting.</p></div>
+  <div><p class="big">12 steps</p><p><b>Surface.</b> Color, metallic and roughness for every point on the shape.</p></div>
+ </div>
+ <p>With <code>GRID = 1024</code> there's an extra shape round, so you get more detail and use more memory. We tried it on all nine props. It took 4 to 57 minutes each instead of about 1.5 to 5. It brought back some detail, washed out some colors, and still lost the carriage. So we stay on 512.</p>
+ <h3>Half of the pipeline isn't AI</h3>
+ <p>This is every step in notebook 01. The first five need a GPU. The rest is geometry. All ten now work on Kaggle's free T4.</p>
+ <table class="stack"><thead><tr><th>Step</th><th>What happens</th><th>Done by</th><th>AI?</th></tr></thead><tbody id="stages"></tbody></table>
+ <h3>Where ComfyUI fits</h3>
+ <p><button class="t" data-t="comfy">ComfyUI</button> runs these steps for us. Think of it as a kitchen where every appliance is a <button class="t" data-t="node">node</button> and wires carry the food between them. People normally drag the wires with a mouse. We send ComfyUI the finished wiring as a text file, the one in <code>workflows/</code>, so a program can press "cook".</p>
+ <div class="quiz" data-q="chai"></div>
+</div></section>
+
+<section class="band clay" id="chparts"><div class="in">
+ <h2>Write the parts list first, then build</h2>
+ <p class="lead">Now every prop starts with a <button class="t" data-t="blueprint">blueprint</button>: a text file that names each part, its size, its material and how it moves. This train is a simplified live drawing that uses the numbers in its real blueprint.</p>
+ <div class="two" style="margin-top:22px">
+  <div><div class="stage"><canvas class="gl" id="gl3" tabindex="0" aria-label="Toy train built from a parts list. Drag or use the arrow keys to turn it."></canvas><span class="hint">Drag to turn</span></div>
+   <div class="steps" id="bpLook" style="margin-top:12px"></div>
+   <div class="row" style="margin-top:0"><button class="btn" id="bpRoll" aria-pressed="false">Turn the wheels</button><button class="btn alt" id="bpBreak" aria-pressed="false">Take a carriage away</button></div>
+   <p class="note" id="bpNote" aria-live="polite"></p></div>
+  <div><p style="margin-top:0"><b>Tap a part</b> to find it on the train and read its lines in the blueprint.</p><div class="pills" id="bpParts"></div><div id="part" aria-live="polite"></div>
+   <div class="panel" style="margin-top:14px" aria-live="polite"><b>The builder's checks</b><ul class="checks" id="bpChecks"></ul></div></div>
+ </div>
+ <h3>Who builds what</h3>
+ <div class="yn"><div><h3>Code builds it</h3><ul><li><b>Repeated parts:</b> wheels, spokes, slats, bolts. Make one, then copy it.</li><li><b>Thin parts:</b> wires, rails, handles.</li><li><b>Plain shapes:</b> boxes, tubes, doors, shelves.</li></ul></div>
+ <div><h3>AI builds it</h3><ul><li><b>Odd shapes:</b> the rocking horse's body, a doll's face, folded cloth.</li><li><b>One part at a time,</b> so nothing melts into its neighbor.</li><li>Soft props are still the hard case. We haven't found a proven recipe for them.</li></ul></div></div>
+ <h3>Four looks before a prop is done</h3>
+ <p>Artists don't start with detail. They get the big shapes right in gray, then the main colors, then materials. A wrong shape found in gray costs minutes. Found after texturing, it costs the whole prop.</p>
+ <table class="stack"><thead><tr><th>Look</th><th>What you check</th><th>What code checks</th></tr></thead><tbody>
+ <tr><td><b>1. Blueprint</b></td><td>Is every part there? Is one real size right?</td><td>Every part has a material and a count</td></tr>
+ <tr><td><b>2. Gray shapes</b></td><td>Do the outline and proportions look right?</td><td>Counts, overlaps, triangles, moving parts</td></tr>
+ <tr><td><b>3. Flat colors</b></td><td>Does it match the picture from across a room?</td><td>Color difference</td></tr>
+ <tr><td><b>4. Materials</b></td><td>Would you believe it's real?</td><td>Metal is 0 or 1, and roughness varies</td></tr></tbody></table>
+ <p><b>Why code does the counting:</b> in one 2026 test, 16 vision models counted right 92% of the time on normal pictures. When the number was unusual, they dropped to 50%, because they answer what they expect to see. People got 98%.</p>
+ <h3>What a game needs besides looks</h3>
+ <div class="cols">
+  <div><h3>A turning point</h3><p>Each part has a <button class="t" data-t="pivot">pivot</button>. A wheel must turn around its axle and a door around its hinge, so the pivot has to sit exactly there.</p></div>
+  <div><h3>A collision shape</h3><p>The game doesn't bump into the mesh you see. It uses a simple invisible <button class="t" data-t="collision">collision shape</button>, like one plain cylinder for a whole spoked wheel.</p></div>
+  <div><h3>A joint</h3><p>A <button class="t" data-t="joint">joint</button> says how two parts may move. An axle allows one thing only: turning.</p></div>
+  <div><h3>Real size and weight</h3><p>Physics uses real units. A toy modeled at 4 meters falls and rolls wrong even if it looks right.</p></div>
+ </div>
+ <div class="quiz" data-q="chparts"></div>
+</div></section>
+
+<section class="band plain" id="chtrain"><div class="in">
+ <h2>Training is guessing, measuring the miss, and adjusting</h2>
+ <p class="lead">Below is a real model with just three numbers. Its job: decide if a surface is bare metal from its color strength and roughness. It's a smaller version of the simple "pixel rule" that notebook 02 uses as a rival. Train it.</p>
+ <div class="two" style="margin-top:20px">
+  <div><canvas id="plot" role="img" aria-label="Scatter plot of materials with the model's dividing line"></canvas><small>The shaded area is where the model says "metal". Filled dots are for training, rings are the hidden test. I made these points up for the demo.</small></div>
+  <div>
+   <div class="row" style="margin-top:0"><button class="btn" id="one">Train 1 step</button><button class="btn" id="many">Train 50 steps</button><button class="btn alt" id="reset">Start over</button></div>
+   <p style="margin-bottom:0"><b>Learning rate:</b> how big each adjustment is</p>
+   <div class="row" id="lrs" style="margin-top:6px"></div>
+   <div class="fig3"><div><b id="mStep">0</b><span>steps</span></div><div><b id="mTr">0%</b><span>right on training dots</span></div><div><b id="mTe">0%</b><span>right on hidden test</span></div></div>
+   <canvas id="loss" role="img" aria-label="Loss over time"></canvas><small>The loss: how wrong the model is. Lower is better.</small>
+  </div>
+ </div>
+ <p><b>Try this:</b> train with "Good" until the line settles, then start over with "Too big". Then notice the test score never reaches 100%. Grey paint has the color of steel, so these two clues can't separate them. More training won't fix missing information.</p>
+ <h3>The words you'll keep meeting</h3>
+ <div class="cols">
+  <div><h3>Dataset</h3><p>The examples. Notebook 02 uses <button class="t" data-t="matsynth">MatSynth</button>, a set of real materials with their maps.</p></div>
+  <div><h3>Batch and epoch</h3><p>A batch is a handful of examples looked at together. An epoch is one full pass. Notebook 02 uses batches of 16 for 40 epochs.</p></div>
+  <div><h3>Train, validation, test</h3><p>Study with the first, tune with the second, sit the final exam with the third. Never study the exam.</p></div>
+  <div><h3>Overfitting</h3><p>The model memorizes its examples and fails on new ones. You'll see training loss fall while validation error climbs.</p></div>
+  <div><h3>Baseline</h3><p>A simple rival. If a big network can't beat the pixel rule above, it hasn't learned anything useful.</p></div>
+  <div><h3>Checkpoint</h3><p>A save file. Notebook 02 writes one every epoch, so a disconnect costs one epoch at most.</p></div>
+ </div>
+ <h3>Three sizes of training</h3>
+ <table class="stack"><thead><tr><th>Kind</th><th>Example</th><th>GPU time</th><th>For us?</th></tr></thead><tbody>
+ <tr><td><b>Small new model</b></td><td>Notebook 02: a metallic map from color and roughness</td><td>Should fit a free GPU. The first run will tell us the hours</td><td>Yes, phase 4</td></tr>
+ <tr><td><b>Small add-on, called a <button class="t" data-t="lora">LoRA</button></b></td><td>Someone taught TRELLIS.2 a shoe style from 188 models</td><td>11.8 hours on one big GPU, about $30</td><td>Later, if you want your own art style</td></tr>
+ <tr><td><b>Research scale</b></td><td>UltraTex, a 2026 texturing model</td><td>64 GPUs for about 18 days. Roughly $138,000 to rent</td><td>No</td></tr></tbody></table>
+ <div class="panel"><b>The most useful fact in this project:</b> you don't need to train anything to get a working tool. Released models already make the shape and the textures. Training comes in phase 4, to add something that's missing.</div>
+ <div class="quiz" data-q="chtrain"></div>
+</div></section>
+
+<section class="band clay" id="chgpu"><div class="in">
+ <h2>We borrow a computer, and its memory decides what works</h2>
+ <p class="lead">AI models need a <button class="t" data-t="gpu">GPU</button>: a chip that does thousands of small sums at once. Strong ones are expensive, so Everclay borrows or rents one over the internet.</p>
+ <div class="cols">
+  <div><h3>VRAM</h3><p>The GPU's own memory. The model and the object it's working on must fit here.</p></div>
+  <div><h3>System RAM</h3><p>The computer's normal memory. Models pass through here on the way to the GPU. People forget this one.</p></div>
+  <div><h3>Disk</h3><p>Where downloads sit. TRELLIS.2 and its helpers are about 8 GB.</p></div>
+ </div>
+ <h3>Why Kaggle comes first</h3>
+ <p>Free Kaggle and free Colab both offer a T4 GPU with 16 GB of VRAM. The difference is system RAM. Our own runs used up to 12.2 GB of it, which leaves almost nothing spare on free Colab. Another project, Glaise3D, measured 21 GB or more with its own setup.</p>
+ <div id="ram"></div>
+ <small>The dashed line is 12.2 GB, the most our runs have used. RAM sizes are user measurements.</small>
+ <h3>Your options</h3>
+ <table class="stack"><thead><tr><th>Place</th><th>Cost</th><th>Good for</th><th>Watch out</th></tr></thead><tbody>
+ <tr><td><b>Kaggle</b></td><td>Free, about 30 hours a week</td><td>Almost everything. Start here</td><td>Needs a verified phone. Queues can be long</td></tr>
+ <tr><td><b>Colab, free</b></td><td>Free, no promised amount</td><td>Notebook 02</td><td>Low RAM. Running a web app on it is against the rules</td></tr>
+ <tr><td><b>Colab, paid</b></td><td>About $10 for 52 to 65 hours on an L4</td><td>Anything too big for free</td><td>Google doesn't publish the hourly rates; users measured them</td></tr>
+ <tr><td><b>Modal</b></td><td>$30 of free use a month, then about $0.74 an hour</td><td>Quick single jobs, phase 5</td><td>Needs a payment method. Set a spending limit first</td></tr>
+ <tr><td><b>Hugging Face Jobs</b></td><td>$0.80 to $2.50 an hour</td><td>Ready-made training setups</td><td>You pay before you start</td></tr></tbody></table>
+ <h3>What a notebook is</h3>
+ <p>A <button class="t" data-t="notebook">notebook</button> is a web page made of code boxes called cells. You run them from top to bottom, and each shows its result underneath. The code runs on Kaggle's or Google's computer, not yours. When the session ends, that computer is wiped, so anything you want to keep must be saved.</p>
+ <div class="quiz" data-q="chgpu"></div>
+</div></section>
+
+<section class="band dark" id="chtool"><div class="in">
+ <h2>What happens when you say "make me a rusty barrel"</h2>
+ <p class="lead">This is the tool we'll build in phase 2. It's a job queue, like you'd build for a web app, except the worker is a borrowed GPU. Step through the messages.</p>
+ <div class="lanes"><span>You and Claude Code</span><span>Everclay server</span><span>Kaggle GPU</span><span>Blender or Unreal</span></div>
+ <div class="seq" id="seq"></div>
+ <div class="panel" style="margin-top:18px"><div class="pills" id="state"></div><div id="msg" aria-live="polite" style="min-height:6.5em"></div><button class="btn" id="msgNext">Next message</button></div>
+ <h3>MCP: how an AI agent gets hands</h3>
+ <p>Claude Code can write text, but it can't make a mesh. <button class="t" data-t="mcp">MCP</button> is a standard way to offer an agent some tools. Our server says "I have these seven", and the agent calls them like functions.</p>
+ <table class="stack"><thead><tr><th>Tool</th><th>What it does</th><th>Built in</th></tr></thead><tbody>
+ <tr><td><code>build_prop</code></td><td>Builds a prop from a blueprint in Blender. Needs no GPU</td><td>Phase 2</td></tr>
+ <tr><td><code>generate_3d</code></td><td>Starts making assets from pictures and returns a job number</td><td>Phase 2</td></tr>
+ <tr><td><code>job_status</code></td><td>Says whether a job is waiting, running, done or failed</td><td>Phase 2</td></tr>
+ <tr><td><code>search_library</code></td><td>Finds assets you already have, so nothing is made twice</td><td>Phase 2</td></tr>
+ <tr><td><code>import_to_unreal</code></td><td>Brings in the mesh and maps and builds the material</td><td>Phase 2</td></tr>
+ <tr><td><code>texture_mesh</code></td><td>Paints a mesh you made yourself and keeps its UVs</td><td>Phase 3</td></tr>
+ <tr><td><code>retexture_region</code></td><td>Changes one part, such as "make only the lid metal"</td><td>Phase 5</td></tr></tbody></table>
+ <div class="quiz" data-q="chtool"></div>
+</div></section>
+
+<section class="band plain" id="chrepo"><div class="in">
+ <h2>Your repo, file by file</h2>
+ <p class="lead">Everything lives in your private GitHub repo, <a href="https://github.com/MehulKumars/everclay">MehulKumars/everclay</a>. Tap a file to see what it's for.</p>
+ <div class="two" style="margin-top:20px"><div class="tree" id="tree"></div><div class="panel" id="file" aria-live="polite"></div></div>
+ <div class="two">
+  <div><h3>Notebook 01, box by box</h3><p>Turns up to ten pictures into GLBs.</p><ol>
+   <li><b>Check the machine.</b> Prints the GPU, RAM and disk, and stops if there's no GPU.</li>
+   <li><b>Settings.</b> The part you edit: detail, triangle count, texture size.</li>
+   <li><b>Install and download.</b> Gets ComfyUI and about 8 GB of models.</li>
+   <li><b>Start ComfyUI</b> quietly in the background.</li>
+   <li><b>Find the pictures.</b> Yours, or a sample if you haven't added any.</li>
+   <li><b>The workflow.</b> The wiring from the AI chapter, written as code.</li>
+   <li><b>Generate.</b> Makes them one by one, corrects the colors against your picture, and records time and memory in <code>runs.csv</code>. If one fails, the rest still run.</li>
+   <li><b>Look and download.</b> Shows the maps and zips the files.</li></ol></div>
+  <div><h3>Notebook 02, box by box</h3><p>Trains the metallic-map model.</p><ol>
+   <li><b>Setup.</b> Settings and where to save. On Colab that's your Drive.</li>
+   <li><b>Get the data.</b> Picks materials with a safe licence and writes down who made them.</li>
+   <li><b>Split</b> into train, validation and test. Variants of one material stay together.</li>
+   <li><b>Train</b> for 40 epochs, saving after each.</li>
+   <li><b>Is it any good?</b> Compares it with two simple rivals and shows its worst mistakes.</li>
+   <li><b>Save and use.</b> Packs the model with its credits, then tries it on a texture.</li></ol>
+   <p>Set <code>SOURCE = "synthetic"</code> first. It checks that everything runs, using made-up materials.</p></div>
+ </div>
+ <h3>Git in five words</h3>
+ <div class="cols" style="--w:170px">
+  <div><h3>Repo</h3><p>The project folder, with its full history.</p></div><div><h3>Clone</h3><p>Copy the repo to a computer.</p></div><div><h3>Commit</h3><p>Save a snapshot with a note about what changed.</p></div><div><h3>Push</h3><p>Send your commits up to GitHub.</p></div><div><h3>Pull</h3><p>Bring down commits made elsewhere.</p></div>
+ </div>
+ <h3>What goes where</h3>
+ <table class="stack"><thead><tr><th>Place</th><th>What lives there</th><th>Why</th></tr></thead><tbody>
+ <tr><td><b>GitHub</b></td><td>Code, notes, notebooks</td><td>Small files. It refuses anything over 100 MB</td></tr>
+ <tr><td><b>Google Drive</b></td><td>Training data and checkpoints</td><td>Room for big files, and Colab opens it directly</td></tr>
+ <tr><td><b><button class="t" data-t="hf">Hugging Face</button></b></td><td>Finished models</td><td>Made for big files, and where people look for them</td></tr></tbody></table>
+ <div class="quiz" data-q="chrepo"></div>
+</div></section>
+
+<section class="band clay" id="chlaw"><div class="in">
+ <h2>"Free to download" doesn't mean "free to use"</h2>
+ <p class="lead">Every model, dataset and piece of code has a licence. One bad ingredient can stop you from releasing the whole project, so we check before we add anything.</p>
+ <table class="stack"><thead><tr><th>Licence</th><th>In plain words</th><th>Example here</th></tr></thead><tbody>
+ <tr><td><b>MIT, Apache-2.0</b></td><td>Use it for anything, including selling. Keep the notice</td><td>TRELLIS.2, Tatami</td></tr>
+ <tr><td><b>GPL-3.0</b></td><td>Fine to use. If you release software containing its code, yours must be GPL too</td><td>ComfyUI. We talk to it from outside and don't copy its code</td></tr>
+ <tr><td><b>CC0</b></td><td>No conditions at all</td><td>Part of MatSynth</td></tr>
+ <tr><td><b>CC-BY</b></td><td>Use it, but credit the maker</td><td>Part of MatSynth. Notebook 02 writes the credits file</td></tr>
+ <tr><td><b>Non-commercial, research only</b></td><td>Learn from it. Don't build a product on it</td><td>nvdiffrast, CHORD</td></tr></tbody></table>
+ <div class="yn"><div><h3>Safe to build on</h3><ul><li><b>TRELLIS.2</b>, for shape and textures</li><li><b>Comfy Tatami</b>, for flat texture maps</li><li><b>FLUX.2 klein 4B</b>, for reference pictures</li><li><b>DINOv3</b>, if we show "Built with DINOv3"</li><li><b>MatSynth</b>, with credits</li><li><b>Poly Haven and ambientCG</b>, for real surface pictures (CC0)</li></ul></div>
+ <div><h3>Keep out of a release</h3><ul><li><b>Hunyuan3D 2.1:</b> not allowed in the EU, UK or South Korea</li><li><b>nvdiffrast:</b> research only. We have to replace it in phase 3</li><li><b>UltraTex's released models:</b> built on a non-commercial base</li><li><b>FLUX.2 klein 9B:</b> only the 4B version is open</li><li><b>CHORD:</b> research only</li></ul></div></div>
+ <p><b>Code and weights can have different licences.</b> UltraTex's code is MIT, but its trained models aren't free for commercial use. Always check both.</p>
+ <p class="note">This is a working summary, not legal advice. Read the actual licence before you sell anything.</p>
+ <div class="quiz" data-q="chlaw"></div>
+</div></section>
+
+<section class="band blue" id="chplan"><div class="in">
+ <h2>Each phase has to prove itself</h2>
+ <p class="lead">If a phase fails its test, we stop and fix that before moving on.</p>
+ <div id="phases"></div>
+ <h3 style="font-size:30px;margin-top:48px">Your next moves</h3>
+ <div class="todo" id="todo"></div>
+ <h3>How to read runs.csv</h3>
+ <div class="cols">
+  <div><h3>seconds</h3><p>How long one asset took. The first run is slower because the models have to load.</p></div>
+  <div><h3>peak_vram_gb</h3><p>The most GPU memory used. Close to 16 on a T4 means we're at the edge.</p></div>
+  <div><h3>peak_ram_gb</h3><p>The most system RAM used. Ours has stayed under 12.2 GB.</p></div>
+  <div><h3>outline_match</h3><p>How well the model's outline fits the picture, from 0 to 1. Careful: the train with a missing carriage still scored 0.93.</p></div>
+  <div><h3>colour_error</h3><p>How far the colors are from the picture, before and after the fix. About 2 is the smallest difference most people can see.</p></div>
+ </div>
+ <h3>What nobody knows yet</h3>
+ <ul><li>Whether the spokes go wrong in the AI model or in our cleanup. A test points to the model. Saving one raw mesh will settle it.</li><li>How to make soft props well, such as the rag doll.</li><li>How to make code-built surfaces look as real as a photo.</li><li>Whether the metallic model will beat the simple rule on real materials.</li><li>What Kaggle's terms say about commercial use. I couldn't open that page, so read it before selling anything made there.</li></ul>
+ <div class="quiz" data-q="chplan"></div>
+</div></section>
+
+<section class="band plain" id="words"><div class="in">
+ <h2>Every word, explained</h2>
+ <label for="find" style="display:block;margin:16px 0 8px">Search the glossary</label><input id="find" type="search" placeholder="Try UV, VRAM or LoRA" autocomplete="off">
+ <div class="row" id="cats"></div><p class="note" id="count" aria-live="polite"></p><dl id="gloss"></dl>
+ <h3>Go deeper</h3>
+ <p>Every number here comes from the project's <a href="https://github.com/MehulKumars/everclay/blob/main/docs/SOURCES.md">sources list</a>, checked on 24 and 25 December 2026. Good next reads: our own <a href="https://github.com/MehulKumars/everclay/blob/main/docs/RESEARCH.md">research on better props</a>, <a href="https://github.com/microsoft/TRELLIS.2">TRELLIS.2</a>, <a href="https://docs.comfy.org/tutorials/3d/trellis2.md">ComfyUI's TRELLIS.2 guide</a>, <a href="https://huggingface.co/blog/3d-lora-finetuning">training TRELLIS.2 on your own shapes</a> and <a href="https://github.com/Acrend/Glaise3D/blob/main/docs/src/content/docs/guide/hardware.md">Glaise3D's memory measurements</a>.</p>
+</div></section>
+</main>
+<div id="pop" role="status" hidden><b></b><p></p><button aria-label="Close">×</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let store={};try{store=JSON.parse(localStorage.getItem('everclay')||'{}')}catch{}
+const save=()=>{try{localStorage.setItem('everclay',JSON.stringify(store))}catch{}};
+
+/* ---------- content ---------- */
+const CH=[['big','Overview'],['chmade','Real results'],['ch3d','3D basics'],['chai','The AI'],['chparts','Parts first'],['chtrain','Training'],['chgpu','GPUs'],['chtool','The tool'],['chrepo','Your repo'],['chlaw','Licences'],['chplan','The plan'],['words','Glossary']];
+const STAGE=[
+ ['Picture','One flat picture','It has color but no depth. Turn it and you can see it\'s just a sheet. The best pictures show one whole object on a plain background, with space around it.'],
+ ['Cut-out','The background goes','A small AI model called BiRefNet marks which pixels belong to the object. Everything else is thrown away, so the next model isn\'t confused by the floor or the wall.'],
+ ['Blocks','A rough shape in blocks','TRELLIS.2 guesses which cells of a small 3D grid are filled, including the back it can\'t see. It\'s a guess, so the back can be wrong.'],
+ ['Dense mesh','A detailed shell','The blocks become a smooth surface with a huge number of tiny triangles. It looks good but it\'s far too heavy for a game.'],
+ ['Low-poly','A light shell','Ordinary math removes most of the triangles while keeping the outline. Our default is 20,000. This barrel needs far fewer.'],
+ ['UVs','The skin laid flat','The surface is cut and flattened so pictures can be painted on it. The small square shows the flat layout. Matching squares show where each part lands.'],
+ ['Color','Base color','The first map goes on: paint, rust and lettering. It looks like painted cardboard, because nothing says which parts are metal or how shiny they are.'],
+ ['Metal and gloss','Metallic and roughness','Bare steel now reflects the room. Paint doesn\'t count as metal, even on a steel barrel. Rust turns dull.'],
+ ['Finished','Fake detail, real result','The normal map brings back the dents and flaking rust that we lost with the triangles. AO darkens the creases. It\'s ready for Unreal.']];
+const MAPS=[
+ ['base','Base color','What color is it?','The plain color with no light or shadow in it. Without it you see bare clay.'],
+ ['metal','Metallic','Is it metal?','White means bare metal, black means anything else. Paint and rust are black. Metals reflect their surroundings, so this changes the look a lot.'],
+ ['rough','Roughness','How shiny?','Black is a mirror, white is chalk. Most of the realism lives here, because real surfaces are never evenly shiny.'],
+ ['normal','Normal','Which way does it face?','Colors that store tiny tilts. Light reacts as if the dents were real, but the outline of the barrel stays smooth.'],
+ ['ao','AO','Where do shadows collect?','Ambient occlusion: soft darkness in creases and under edges, where less light gets in.'],
+ ['height','Height','How high is it?','White is high, black is low. The normal map is calculated from it. Unreal can also use it to push the real surface in and out. It isn\'t used directly on this barrel, so this button only explains it.']];
+const WORK=[
+ ['Cut out the object','Separate it from the background','BiRefNet','Yes'],['Read the picture','Turn it into numbers the 3D model understands','DINOv3','Yes'],
+ ['Rough structure','Fill a 32 × 32 × 32 grid','TRELLIS.2','Yes'],['Detailed shape','Refine it on a 512 grid','TRELLIS.2','Yes'],['Surface','Add color, metallic and roughness','TRELLIS.2','Yes'],
+ ['Clean','Rebuild it as one solid shell','ComfyUI: RemeshMesh','No'],['Reduce','Bring it down to 20,000 triangles','ComfyUI: DecimateMesh','No'],['Unwrap','Make the UVs','ComfyUI: UnwrapMesh','No'],
+ ['Bake','Copy detail from the heavy mesh into flat maps','ComfyUI: three bake nodes','No'],['Save','Pack everything into a GLB','ComfyUI: SaveGLB','No']];
+const MSG=[
+ [0,1,'"Make a barrel from this picture"','queued','The agent calls generate_3d. The server creates a folder for the job, holding the picture and the settings, and puts it in line.'],
+ [1,0,'Job 42 is waiting','queued','The server answers at once with a job number. It never makes the agent sit and wait, because a GPU run takes minutes and connections time out.'],
+ [1,2,'Run this notebook','running','The server uses Kaggle\'s own command-line tool to upload the notebook and start it on a free T4.'],
+ [2,2,'Makes the asset','running','All ten steps from the AI chapter happen here. Every run also has to install and load the models, so we send several pictures at once.'],
+ [1,2,'Are you done?','running','The server asks every so often. This is called polling. If the run crashes, the job becomes "failed" and keeps a readable error.'],
+ [2,1,'GLB, maps, timings','done','The server downloads the results. The borrowed computer is wiped afterwards.'],
+ [1,1,'Saves to the library','done','The asset gets a number, a thumbnail and a note of which models made it. That note matters for licences.'],
+ [0,1,'"Is job 42 ready?"','done','The agent checks and learns that asset 17 exists. Next time you want a barrel, search_library finds it and nothing new is made.'],
+ [1,3,'Import asset 17','done','A script inside Unreal brings in the mesh, sets sRGB correctly, picks the DirectX normal map and builds the material. No manual steps: that\'s the phase 2 test.']];
+const FILES=[
+ ['README.md','The front page','What the project is and how to start. GitHub shows it when you open the repo.','First'],
+ ['PLAN.md','The roadmap','Every phase with its test, the GPU options and prices, and what we couldn\'t confirm. The most important file here.','When you wonder "what next?"'],
+ ['HANDOVER.md','Instructions for your coding agent','Rules, the folder layout and the exact tools to build. Give this to Claude Code when you start phase 2.','When you start phase 2'],
+ ['notebooks/01_image_to_3d.ipynb','Picture to 3D','Runs on Kaggle\'s free GPU. It has made nine of our props so far.','When you want AI-made shapes'],
+ ['blueprints/wooden_train.json','The first parts list','Every part of the toy train: sizes, materials, wheels, and what must be true. Read it next to the "Parts first" chapter.','Now, it\'s short'],
+ ['tools/build_blueprint.py','Builds a prop from a parts list','Runs in Blender. Makes separate parts, checks them, then bakes the maps. If a check fails, it stops.','When you make a new blueprint'],
+ ['tools/export_unreal.py','Packs a prop for Unreal','Writes one file per different part, adds simple collision shapes, and lists where everything goes.','After a prop passes its checks'],
+ ['tools/unreal_import.py','Brings it into Unreal','Runs inside Unreal. Sets up textures and the material, then measures what really arrived.','After exporting'],
+ ['tools/unreal_roll_test.py','The rolling test','Puts the train on a slope in Unreal and measures whether the wheels roll. A second train with locked wheels checks the test itself.','When a prop has wheels'],
+ ['tools/match_colours.py','Fixes the colors','Corrects a model\'s colors against the picture it came from. Needs no GPU.','When a prop looks too dark'],
+ ['docs/learn/index.html','This page','The copy of this course that lives in the repo. Download the folder and open the file in a browser.','Whenever you like'],
+ ['docs/RESEARCH.md','What we learned about better props','Two rounds of research: what to do, what to avoid, and how sure we are.','When you wonder why the plan changed'],
+ ['notebooks/02_train_metallic.ipynb','Your first training run','Trains a small model that predicts metallic maps.','In phase 4'],
+ ['workflows/trellis2_512.api.json','ComfyUI wiring, light','The same steps as notebook 01 in ComfyUI\'s own format. Programs read it, so you rarely need to.','Rarely'],
+ ['workflows/trellis2_1024.api.json','ComfyUI wiring, detailed','The higher-detail version, with one extra shape round.','Rarely'],
+ ['docs/LICENCES.md','What you may use','Each model, dataset and library, with its licence and what to remember.','Before adding any new model'],
+ ['docs/SOURCES.md','Where each number came from','Links for the claims in the plan, and whether each was measured, official or second-hand.','When you doubt a number'],
+ ['tests/test_repo.py','The safety check','Confirms that the notebooks and workflows still match and the links between docs work. Run: python tests/test_repo.py','After changing anything'],
+ ['tests/trellis_workflow.py','The workflow builder','The code that writes the wiring. The test compares it with the notebook\'s copy.','Rarely'],
+ ['.gitignore','The "don\'t upload" list','Keeps big model files, secrets and generated assets out of GitHub.','Rarely']];
+const PHASE=[
+ ['1. Prove it on a free GPU','Run notebook 01 on Kaggle with five different props.','It runs: nine props, about 1.5 to 5 minutes each. But they weren\'t good enough to use.'],
+ ['1b. Make the props good enough','Parts list first, code for regular parts, AI for odd shapes, and a look at every stage.','You accept at least 7 of the nine props next to their pictures, and at least 3 work in Unreal.'],
+ ['2. The tool your agent can call','Build the server, the Kaggle worker, the library and the Unreal import.','You ask for a rusty barrel, and it appears in Unreal with no manual steps.'],
+ ['3. Texture your own meshes','Use TRELLIS.2 to paint meshes from Blender. We must replace one non-commercial library.','Five props painted, with their UVs unchanged.'],
+ ['4. Your first trained model','Run notebook 02 on real materials and publish the result.','At least 30% less error than the simple rule on materials it has never seen.'],
+ ['5. Change one part only','"Make only the lid metal." Also add a faster paid worker.','The hardest feature. We\'ll set its test when we get there.'],
+ ['6. Optional: sharper textures','Try training UltraTex\'s method on an open base model.','Start with a one-hour speed test, then decide. Glaise3D looked at this and said no.']];
+const TODO=['Look at the train beside its picture in "Real results", then inside Unreal. Say what still bothers you most.','Open <code>blueprints/wooden_train.json</code> and find the wheels. Change one number in your head: what would happen?','Pick the next prop to rebuild: the wheelchair, or the play kitchen with its doors.','Choose one real size for it, such as the height of the seat. One true number fixes most scale mistakes.','Later: run notebook 02 with <code>SOURCE = "synthetic"</code>, then with the real data overnight.'];
+const QUIZ={
+ ch3d:[['A steel barrel is painted blue. How metallic is the paint?',['Fully metallic, because the barrel is steel','Not metallic at all','Halfway'],1,'Light hits the paint first, and paint isn\'t metal. Only the bare, scratched steel is.'],
+  ['In Unreal, the dents in your barrel stick out like bumps. What\'s wrong?',['Too few triangles','The UVs are broken','The normal map is the OpenGL kind'],2,'Unreal expects DirectX normals. Use the _normal_directx.png file.']],
+ chai:[['Which of these steps needs AI?',['Guessing the back of the barrel from one picture','Reducing the triangles','Laying the skin flat as UVs'],0,'The picture doesn\'t show the back, so the model has to imagine it. The other two are geometry.'],
+  ['What does changing GRID from 512 to 1024 do?',['Makes the textures 1024 pixels wide','Gives the shape more detail and uses more memory','Makes 1,024 triangles'],1,'GRID sets how fine the 3D grid is. Texture size and triangle count have their own settings.']],
+ chparts:[['A chair has 40 identical slats. Who should build them?',['AI, one picture for all of them','Code: make one slat and copy it','AI, 40 separate runs'],1,'Copies stay straight, equal and separate. AI tends to melt thin parts together.'],
+  ['The builder says 11 wheels, but the blueprint needs 12. What do you do?',['Change the blueprint to 11','Ignore it if it looks fine','Fix the part that\'s missing'],2,'The check did its job. Lowering the bar would hide the mistake.']],
+ chtrain:[['Training loss keeps falling, but validation error starts rising. What\'s happening?',['It\'s learning well, so keep going','It\'s memorizing the examples','The GPU is too small'],1,'That\'s overfitting. Stop there and use the checkpoint with the best validation score.'],
+  ['Why does notebook 02 also test a simple "pixel rule"?',['To make the network look good','To save GPU time','To prove the network learned something the easy way couldn\'t'],2,'A score means little alone. Beating a simple rival is the evidence.']],
+ chgpu:[['TRELLIS.2 crashes on free Colab, although the T4 has enough VRAM. What\'s the likely cause?',['Too little system RAM','A slow internet connection','The picture is too big'],0,'Free Colab has about 12.7 GB, and our own runs used up to 12.2 GB. That\'s why we start on Kaggle.'],
+  ['Your Kaggle session ends. What happens to files you didn\'t save?',['They wait for you','They\'re gone','They move to GitHub'],1,'It\'s a borrowed computer. Save to the output folder, Drive or your own machine.']],
+ chtool:[['Why does generate_3d return a job number instead of the finished barrel?',['Kaggle demands it','To save memory','The work takes minutes, and the agent shouldn\'t be stuck waiting'],2,'Hand the work off, return at once, check back later. Web apps do the same with slow tasks.']],
+ chrepo:[['You trained a 400 MB model. Where does it go?',['GitHub','Hugging Face','Inside the notebook'],1,'GitHub refuses files over 100 MB. Hugging Face is made for models.']],
+ chlaw:[['A model\'s code is MIT, but its weights are non-commercial. Can you build a commercial Everclay on it?',['Yes, MIT allows everything','No, the weights\' licence counts too','Only if you credit them'],1,'You need permission for every part you use. This is exactly the case with UltraTex.']],
+ chplan:[['The first nine props look bad, but the pipeline runs. What\'s next?',['Build the agent tool in phase 2 anyway','Fix the quality first','Train our own 3D model'],1,'Automating now would only make bad props faster. That\'s why phase 1b exists.']]};
+const G=[
+ ['Dotted word','term','Using this page','Tap one and its meaning appears here. Every one is also in the glossary at the bottom.'],
+ ['Mesh','mesh','3D','The shell of a 3D object, made of flat triangles joined at their corners.'],['Triangle (poly, face)','tri','3D','The smallest piece of a mesh. More triangles give a smoother shape but cost more to draw.'],
+ ['Vertex','vertex','3D','A corner point where triangles meet. The plural is vertices.'],['Low-poly and high-poly','poly','3D','A light mesh for games, and a heavy one with all the detail. Detail is copied from the heavy one into maps for the light one.'],
+ ['Map (texture)','map','3D','A flat picture wrapped around a mesh. Each map stores one property, such as color or roughness.'],['UV','uv','3D','The address of each point of the mesh on the flat picture. U is across and V is up.'],
+ ['UV unwrap','unwrap','3D','Cutting and flattening a mesh\'s surface to create its UVs.'],['Seam','seam','3D','A line where the surface was cut to lay it flat. Textures can visibly break there.'],
+ ['PBR','pbr','3D','Physically based rendering. Describing a surface by real properties, so it looks right in any light.'],['Base color (albedo)','base','3D','The color of a surface with no light or shadow in it.'],
+ ['Metallic','metallic','3D','A map that says which parts are bare metal.'],['Roughness','rough','3D','A map that says how shiny or dull each part is.'],['Normal map','normal','3D','A map of tiny surface tilts that makes flat triangles look dented or bumpy.'],
+ ['AO','ao','3D','Ambient occlusion. Soft shadow in creases, where little light gets in.'],['Height map','height','3D','A map of how high each point is. Used to make normal maps or to move the real surface.'],
+ ['Opacity','opacity','3D','A map of what is see-through, such as glass or leaves.'],['OpenGL and DirectX normals','opengl','3D','Two styles of normal map with opposite green channels. Blender wants OpenGL, Unreal wants DirectX.'],
+ ['sRGB and linear','srgb','3D','Two ways to store pixel values. sRGB suits pictures you look at. Linear suits maps that hold numbers.'],['Baking','bake','3D','Calculating detail once and storing it in a map, so the game doesn\'t have to.'],
+ ['Decimate','decimate','3D','Remove triangles while keeping the overall shape.'],['Remesh','remesh','3D','Rebuild a messy surface as a clean new one.'],['GLB','glb','3D','One file holding a mesh, its UVs and its maps. It opens in Blender, Unreal and web browsers.'],['Voxel','voxel','3D','A pixel in 3D: one small cube of a grid.'],
+ ['Blueprint','blueprint','3D','Our parts list for a prop: every part, its size, material and movement. Unreal also has "Blueprints", which are something else: visual scripts.'],['Blockout','blockout','3D','A rough gray version made of simple shapes, to get size and proportions right before any detail.'],
+ ['Pivot','pivot','Games','The point a part turns around. For a wheel, the center of the axle.'],['Collision shape','collision','Games','A simple invisible shape the game uses for bumping and rolling, instead of the detailed mesh.'],['Joint (constraint)','joint','Games','A rule for how two parts may move against each other, such as a hinge, a slide or a free spin.'],['Nanite','nanite','Games','Unreal\'s automatic detail system for meshes with huge numbers of triangles. Our small parts don\'t need it.'],['Inertia','inertia','Games','How hard it is to start something spinning. Unreal raises it for tiny objects, which made our toy train roll too slowly.'],['LOD','lod','Games','Level of detail. Lighter versions of a mesh that the game swaps in when it\'s far away.'],['FBX','fbx','Games','A file format for bringing meshes, pivots and collision shapes into Unreal.'],
+ ['Tileable texture','tile','3D','A flat texture whose edges match, so it can repeat across a floor or wall.'],
+ ['Model','model','AI','A very large set of numbers, tuned on examples, that turns an input into an output.'],['Weights (parameters)','weights','AI','The numbers inside a model. "4B" means 4 billion of them.'],['Inference','inference','AI','Using a finished model. It\'s much cheaper than training one.'],
+ ['Diffusion (flow matching)','diffusion','AI','Making something new by starting from noise and removing it step by step.'],['Sampling steps','steps','AI','How many times the model cleans the noise. More steps are slower and only help up to a point.'],['Seed','seed','AI','The number that picks the starting noise. The same seed and settings should give nearly the same result.'],
+ ['Guidance (CFG)','cfg','AI','How strongly the model must follow your picture. Too high looks harsh, too low drifts away.'],['Latent','latent','AI','A compressed form of the object that the model works on, because full detail would be too big.'],['VAE','vae','AI','The part that turns a latent back into a real shape or texture.'],
+ ['TRELLIS.2','trellis','AI','Microsoft\'s open model for turning a picture into a 3D object with materials. The heart of Everclay.'],['BiRefNet','birefnet','AI','A model that removes the background from a picture.'],['DINOv3','dino','AI','Meta\'s model that "reads" a picture and describes it in numbers for TRELLIS.2.'],
+ ['Comfy Tatami','tatami','AI','An open model that turns one flat texture into five maps. It doesn\'t make metallic, and that\'s the gap notebook 02 fills.'],['UltraTex','ultratex','AI','A 2026 method for very sharp textures on meshes. Its code is open, but its released models aren\'t for commercial use.'],
+ ['Dataset','dataset','Training','The examples a model learns from.'],['MatSynth','matsynth','Training','About 5,700 training materials with full maps, mostly free to use. Notebook 02 learns from part of it.'],['TexVerse','texverse','Training','A set of about 859,000 textured 3D objects. Each has its own licence, so it has to be filtered.'],
+ ['Loss','loss','Training','One number for how wrong the model is. Training tries to lower it.'],['Learning rate','lr','Training','How big each adjustment is. Too small is slow, too big never settles.'],['Epoch','epoch','Training','One full pass over the training examples.'],['Batch','batch','Training','The group of examples used for one adjustment. Bigger batches need more VRAM.'],
+ ['Validation set','val','Training','Examples kept aside to check progress while training.'],['Test set','test','Training','Examples used once, at the end, for an honest score.'],['Overfitting','overfit','Training','Memorizing the examples instead of learning the pattern.'],['Baseline','baseline','Training','A simple method that a model has to beat to be worth using.'],
+ ['Checkpoint','ckpt','Training','A saved copy of the model during training, so you can resume or go back.'],['Fine-tuning','finetune','Training','Training an existing model a little more on your own examples.'],['LoRA','lora','Training','A small add-on that changes a big model\'s behavior without retraining all of it. Cheaper, and the file is small.'],['IoU','iou','Training','Overlap between the predicted area and the true area. 1 is perfect, 0 is no overlap.'],
+ ['GPU','gpu','Computers','A chip that does thousands of small sums at once. AI and games both rely on it.'],['VRAM','vram','Computers','Memory on the GPU. If a model doesn\'t fit, it crashes or slows down badly.'],['System RAM','ram','Computers','The computer\'s ordinary memory.'],['CUDA','cuda','Computers','NVIDIA\'s system for running code on its GPUs. Most AI tools expect it.'],
+ ['T4, L4, A100','cards','Computers','NVIDIA data-center GPUs with 16 GB, 24 GB, and 40 or 80 GB of memory. Each is faster than the one before.'],['Kaggle','kaggle','Computers','Google\'s data science site with free GPU notebooks. Our first choice.'],['Colab','colab','Computers','Google\'s notebook service. Free with limits, or cheap by the hour.'],['Modal','modal','Computers','A service that runs your code on a GPU only when called. Planned for phase 5.'],
+ ['Notebook','notebook','Code','A page of code boxes you run one at a time. The file ends in .ipynb.'],['ComfyUI','comfy','Code','A free program that runs AI models as a chain of connected blocks.'],['Node','node','Code','One block in ComfyUI. It does one thing and passes the result on.'],['Workflow','workflow','Code','A saved arrangement of nodes and wires.'],['API','api','Code','A way for one program to ask another to do something.'],
+ ['MCP','mcp','Code','A standard for giving AI agents tools they can call. Everclay will be an MCP server.'],['Agent','agent','Code','An AI that takes steps and uses tools to reach a goal, such as Claude Code.'],['Server','server','Code','A program that waits for requests and answers them.'],['Worker','worker','Code','The program that does the slow job for the server. Ours runs on a borrowed GPU.'],['Job queue','queue','Code','A waiting line for slow tasks.'],['Polling','polling','Code','Asking "are you done yet?" every so often.'],
+ ['SQLite','sqlite','Code','A small database stored in a single file. It will hold the asset library.'],['Repo','repo','Code','A project folder tracked by Git, with its history.'],['Hugging Face','hf','Code','The main website for sharing AI models and datasets.'],['Python','python','Code','The programming language used across this project and most AI work.'],['JSON','json','Code','A text format for structured data that programs read easily.'],
+ ['Open source','oss','Licences','Code anyone may read, use and change under its licence.'],['Open weights','open','Licences','A model you can download. The licence may still forbid some uses.'],['MIT and Apache-2.0','mit','Licences','Very permissive licences. Use them for almost anything and keep the notice.'],['GPL','gpl','Licences','If you release software that contains GPL code, yours must be GPL as well.'],['CC0 and CC-BY','cc','Licences','Licences for art and data. CC0 has no conditions. CC-BY asks for credit.'],['Non-commercial (NC)','nc','Licences','Not to be used to make money. Keep it out of anything you plan to sell.'],['nvdiffrast','nvd','Licences','NVIDIA\'s research-only drawing library. TRELLIS.2\'s own texturing code uses it, so we have to replace it.']];
+
+/* ---------- static parts ---------- */
+$('#nav').innerHTML=CH.map(([id,n])=>`<a href="#${id}">${n}</a>`).join('');
+$('#stages').innerHTML=WORK.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+$('#ram').innerHTML=[['Colab, free',12.7],['Kaggle, free',30],['Colab, paid L4',53]].map(([n,v])=>`<div class="bar ${v>20?'ok':''}"><b>${n}</b><div><i style="width:${v/80*100}%"></i><em style="left:15.25%"></em><s>${v} GB</s></div></div>`).join('');
+$('#phases').innerHTML=PHASE.map((p,i)=>`<div class="phase ${i===1?'here':''}"><h3>${p[0]}</h3><p>${p[1]}</p><p>${i===1?'<b>You are here. Test:</b> ':i?'<b>Test:</b> ':'<b>Result:</b> '}${p[2]}</p></div>`).join('');
+$('#todo').innerHTML=TODO.map((t,i)=>`<label for="nx${i}"><input type="checkbox" id="nx${i}" ${store['nx'+i]?'checked':''}><span>${t}</span></label>`).join('');
+$('#todo').onchange=e=>{store[e.target.id]=e.target.checked;save()};
+
+/* file tree */
+const pickFile=i=>{$$('#tree button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const f=FILES[i];if(matchMedia('(max-width:800px)').matches)$$('#tree button')[i].after($('#file'));$('#file').innerHTML=`<h3 style="margin-top:0">${f[1]}</h3><p>${f[2]}</p><p><b>Open it:</b> ${f[3].charAt(0).toLowerCase()+f[3].slice(1)}</p>`};
+$('#tree').innerHTML=FILES.map(f=>`<button>${f[0]}</button>`).join('');$$('#tree button').forEach((b,i)=>b.onclick=()=>pickFile(i));pickFile(1);
+
+/* quizzes and progress */
+const ticks=()=>$$('#nav a').forEach(a=>a.classList.toggle('done',!!store['ok-'+a.hash.slice(1)]));
+$$('.quiz').forEach(box=>{const id=box.dataset.q;box.innerHTML='<h3>Check yourself</h3>'+QUIZ[id].map(([q,o],i)=>`<div class="q" data-i="${i}"><p><b>${q}</b></p>${o.map((x,k)=>`<button data-k="${k}">${x}</button>`).join('')}<p class="why" aria-live="polite"></p></div>`).join('')+`<label class="got" for="ok-${id}"><input type="checkbox" id="ok-${id}" ${store['ok-'+id]?'checked':''}>I get this chapter</label>`;
+ box.onclick=e=>{const b=e.target.closest('.q button');if(!b)return;const q=b.parentNode,[,,a,why]=QUIZ[id][q.dataset.i],right=+b.dataset.k===a;b.classList.add(right?'yes':'no');q.querySelector('.why').textContent=right?'Right. '+why:'Not quite. Try another.'};
+ box.onchange=e=>{store[e.target.id]=e.target.checked;save();ticks()}});ticks();
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('#nav a').forEach(a=>{const on=a.hash==='#'+e.target.id;a.classList.toggle('on',on);if(on)$('#nav').scrollTo({left:a.offsetLeft-60})})}),{rootMargin:'-30% 0px -65%'});
+CH.forEach(([id])=>spy.observe(document.getElementById(id)));
+
+/* glossary and pop-up */
+let cat='All';const cats=['All',...new Set(G.slice(1).map(g=>g[2]))];
+$('#cats').innerHTML=cats.map(c=>`<button class="btn alt" aria-pressed="${c==='All'}">${c}</button>`).join('');
+const list=()=>{const q=$('#find').value.trim().toLowerCase(),r=G.slice(1).filter(g=>(cat==='All'||g[2]===cat)&&(!q||(g[0]+' '+g[3]).toLowerCase().includes(q))).sort((a,b)=>q?(b[0].toLowerCase().includes(q)-a[0].toLowerCase().includes(q)):a[0].localeCompare(b[0]));
+ $('#gloss').innerHTML=r.map(g=>`<div><dt>${g[0]}</dt><dd>${g[3]}</dd></div>`).join('');$('#count').textContent=r.length?r.length+' words':'Nothing matches. Try a shorter word.'};
+$('#cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;$$('#cats button').forEach(x=>x.setAttribute('aria-pressed',x===b));list()};$('#find').oninput=list;list();
+const pop=$('#pop');document.addEventListener('click',e=>{const b=e.target.closest('.t');if(b){const g=G.find(x=>x[1]===b.dataset.t);if(!g)return;pop.querySelector('b').textContent=g[0];pop.querySelector('p').textContent=g[3];pop.hidden=false}else if(!e.target.closest('#pop')||e.target.closest('#pop button'))pop.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+/* message sequence */
+let mi=0;$('#seq').innerHTML=MSG.map(([a,b,t])=>{const lo=Math.min(a,b),hi=Math.max(a,b),right=lo>=2;return `<button><span style="${right?`padding-left:45%;padding-right:20%;text-align:center`:`padding-left:${lo*25+2}%;padding-right:2%`}"><u>${t}</u></span><i class="${a===b?'me':a<b?'r':'l'}" style="margin-left:${a===b?lo*25+7:lo*25+12.5}%;width:${a===b?11:(hi-lo)*25}%"></i></button>`}).join('');
+const showMsg=i=>{mi=i;$$('#seq button').forEach((b,k)=>b.classList.toggle('on',k===i));const m=MSG[i];$('#state').innerHTML=['queued','running','done','failed'].map(s=>`<span class="${s===m[3]?'on':''}">${s}</span>`).join('');$('#msg').innerHTML=`<p><b>${m[2]}.</b> ${m[4]}</p>`;$('#msgNext').textContent=i===MSG.length-1?'Start again':'Next message'};
+$$('#seq button').forEach((b,i)=>b.onclick=()=>showMsg(i));$('#msgNext').onclick=()=>showMsg((mi+1)%MSG.length);showMsg(0);
+
+/* noise demo */
+const NP=60,pc=$('#pix').getContext('2d');const target=(()=>{const c=document.createElement('canvas');c.width=c.height=NP;const x=c.getContext('2d');x.fillStyle='#f7ddd2';x.fillRect(0,0,NP,NP);x.fillStyle='#c98d78';x.beginPath();x.ellipse(32,51,17,4,0,0,7);x.fill();const g=x.createLinearGradient(15,0,45,0);g.addColorStop(0,'#1a2aa8');g.addColorStop(.35,'#4d62f5');g.addColorStop(1,'#111c78');x.fillStyle=g;x.fillRect(15,13,30,36);x.beginPath();x.ellipse(30,49,15,4,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(15,28,30,6);x.fillStyle='#0c155c';x.fillRect(15,22,30,1);x.fillRect(15,39,30,1);x.fillStyle='#b9bdc6';x.beginPath();x.ellipse(30,13,15,4.5,0,0,7);x.fill();x.fillStyle='#7a3b1d';x.fillRect(17,41,6,5);x.fillRect(38,16,5,3);return x.getImageData(0,0,NP,NP).data})();
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const noise=Array.from({length:NP*NP*3},()=>128+(rnd()+rnd()+rnd()-1.5)*170);
+const paint=()=>{const s=+$('#noise').value,t=s/12,im=pc.createImageData(NP,NP);for(let i=0;i<NP*NP;i++){for(let k=0;k<3;k++)im.data[i*4+k]=noise[i*3+k]*(1-t)+target[i*4+k]*t;im.data[i*4+3]=255}pc.putImageData(im,0,0);$('#noiseN').textContent=s===0?'Step 0 of 12: pure noise':s===12?'Step 12 of 12: clean':`Step ${s} of 12`};$('#noise').oninput=paint;paint();
+
+/* live training */
+let ts=7;const R=()=>(ts=ts*16807%2147483647)/2147483647,B=()=>(R()+R()+R()+R()-2)*.9,cl=v=>Math.min(.98,Math.max(.02,v));
+const mk=n=>Array.from({length:n},(_,i)=>{const k=i%10,m=k<5,g=k===9;return{x:cl(m?.14+B()*.09:g?.12+B()*.05:.6+B()*.2),y:cl(m?.3+B()*.13:g?.42+B()*.08:.65+B()*.17),m:+m}});
+const tr=mk(80),te=mk(40),LR=[['Too small',.05],['Good',3],['Too big',300]];let w,hist,lr=3;
+const f=p=>1/(1+Math.exp(-Math.max(-40,Math.min(40,w[0]*(p.x-.4)*4+w[1]*(p.y-.5)*4+w[2])))),lossOf=()=>tr.reduce((a,p)=>{const q=Math.min(1-1e-6,Math.max(1e-6,f(p)));return a-Math.log(p.m?q:1-q)},0)/tr.length,acc=d=>Math.round(d.filter(p=>f(p)>.5==!!p.m).length/d.length*100);
+const step=n=>{for(let i=0;i<n;i++){const g=[0,0,0];for(const p of tr){const e=f(p)-p.m;g[0]+=e*(p.x-.4)*4;g[1]+=e*(p.y-.5)*4;g[2]+=e}w=w.map((v,k)=>v-lr*g[k]/tr.length);hist.push(lossOf())}draw()};
+const fit=c=>{const d=Math.min(devicePixelRatio||1,2),W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);return[x,W,H]};
+const draw=()=>{const cs=getComputedStyle($('#chtrain')),ink=cs.color,v=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;$('#chtrain').append(e);const c=getComputedStyle(e).color;e.remove();return c},act=v('--act'),mute=v('--mute');
+ let[x,W,H]=fit($('#plot'));const l=30,b=30,X=u=>l+u*(W-l-10),Y=u=>H-b-u*(H-b-12);
+ x.globalAlpha=.2;x.fillStyle=act;for(let i=0;i<40;i++)for(let j=0;j<30;j++)if(hist.length>1&&f({x:(i+.5)/40,y:(j+.5)/30})>.5){const a=Math.round(X(i/40)),c=Math.round(Y((j+1)/30));x.fillRect(a,c,Math.round(X((i+1)/40))-a,Math.round(Y(j/30))-c)};x.globalAlpha=1;
+ const dot=(p,ring)=>{x.beginPath();x.arc(X(p.x),Y(p.y),5,0,7);x.fillStyle=x.strokeStyle=p.m?act:ink;x.lineWidth=2;ring?x.stroke():x.fill()};tr.forEach(p=>dot(p));te.forEach(p=>dot(p,1));
+ x.font='600 15px "Instrument Sans",sans-serif';x.fillStyle=act;x.fillText('Bare metal',X(.02),Y(.03));x.fillStyle=ink;x.fillText('Wood, stone, paint',X(.55),Y(.95));x.fillText('Grey paint',X(.02),Y(.72));x.fillRect(X(.09),Y(.7),2,Y(.55)-Y(.7));
+ x.font='14px "Instrument Sans",sans-serif';x.fillStyle=mute;x.textAlign='right';x.fillText('Stronger color →',W-10,H-9);x.save();x.translate(18,14);x.rotate(-Math.PI/2);x.fillText('Rougher →',0,0);x.restore();
+ [x,W,H]=fit($('#loss'));const top=Math.max(.8,...hist)*1.08,n=Math.max(50,hist.length-1);x.strokeStyle=act;x.lineWidth=3;x.lineJoin='round';x.beginPath();hist.forEach((h,i)=>x.lineTo(12+i/n*(W-24),H-10-h/top*(H-20)));x.stroke();x.fillStyle=ink;x.font='600 15px "Instrument Sans",sans-serif';x.textAlign='right';x.fillText('Loss now: '+hist[hist.length-1].toFixed(2),W-12,24);
+ $('#mStep').textContent=hist.length-1;$('#mTr').textContent=hist.length>1?acc(tr)+'%':'–';$('#mTe').textContent=hist.length>1?acc(te)+'%':'–'};
+const restart=()=>{w=[0,0,0];hist=[lossOf()];draw()};
+$('#lrs').innerHTML=LR.map(([n,v])=>`<button class="btn alt" aria-pressed="${v===lr}" data-v="${v}">${n}</button>`).join('');$('#lrs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lr=+b.dataset.v;$$('#lrs button').forEach(o=>o.setAttribute('aria-pressed',o===b));restart()};
+$('#one').onclick=()=>step(1);$('#many').onclick=()=>step(50);$('#reset').onclick=restart;w=[0,0,0];hist=[lossOf()];
+const ro=new ResizeObserver(draw);ro.observe($('#plot'));const mq=matchMedia('(prefers-color-scheme:dark)');mq.addEventListener?.('change',draw);const themeWatch=new MutationObserver(draw);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.fonts?.ready.then(draw);
+
+/* ---------- the barrel's maps, drawn in code ---------- */
+const N=768,SIDE=.66,CAP=[[.18,.83],[.52,.83]],CR=.155;
+const mkc=()=>{const c=document.createElement('canvas');c.width=c.height=N;return c};
+const lat=(()=>{let s=5;return Float32Array.from({length:65536},()=>(s=s*16807%2147483647)/2147483647)})();
+const vn=(x,y,px)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>lat[((((a%px)+px)%px)+b*157)&65535];return(h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v};
+const fbm=(x,y,p)=>vn(x*p,y*p,p)*.5+vn(x*p*2,y*p*2+9,p*2)*.27+vn(x*p*4,y*p*4+31,p*4)*.15+vn(x*p*8,y*p*8+77,p*8)*.08;
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const M={};{
+ const label=mkc(),lx=label.getContext('2d');lx.fillStyle='#fff';lx.font=`800 ${N*.115}px Gabarito,"Arial Black",Arial,sans-serif`;lx.textAlign='center';lx.textBaseline='middle';for(const cx of[.25,.75])lx.fillText('EVERCLAY',N*cx,N*SIDE*.505,N*.44);
+ const ld=lx.getImageData(0,0,N,N).data,H=new Float32Array(N*N),im={};for(const k of['base','metal','rough','ao','height','normal'])im[k]=new ImageData(N,N);
+ const put=(k,i,r,g,b)=>{const d=im[k].data;d[i*4]=r;d[i*4+1]=g;d[i*4+2]=b;d[i*4+3]=255};
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,u=x/N,v=y/N;let edge=0,cap=null,ao=1,vv=0;
+  if(v<SIDE){vv=v/SIDE;edge=Math.max(sm(.1,0,vv),sm(.88,1,vv),.55*sm(.05,0,Math.abs(vv-.33)),.55*sm(.05,0,Math.abs(vv-.67)));ao=1-.5*Math.max(sm(.06,0,vv),sm(.94,1,vv))-.35*Math.max(sm(.03,0,Math.abs(Math.abs(vv-.33)-.045)),sm(.03,0,Math.abs(Math.abs(vv-.67)-.045)))}
+  else for(const c of CAP){const d=Math.hypot(u-c[0],v-c[1])/CR;if(d<1.06){cap=d;edge=sm(.7,1,d)*.6;ao=1-.55*sm(.82,.9,d)*sm(1,.93,d)}}
+  const n1=fbm(u,v*1.3,8),n2=fbm(u+.37,v*1.7+3,24),dent=v<SIDE?sm(.6,.74,fbm(u,v+7,5)):0;
+  let rust=sm(.52,.62,n1*.72+n2*.22+edge*.24),bare=sm(.5,.56,n2*.6+edge*.42-rust*.5)*(cap===null?.95:1);if(cap!==null)bare=1-rust;bare*=1-rust;
+  const stripe=v<SIDE&&vv>.385&&vv<.615;if(stripe){rust=sm(.6,.68,n1*.72+n2*.22);bare*=.3}const paintv=1-Math.max(rust,bare),txt=ld[i*4+3]/255,sh=.9+n2*.2;
+  let P=stripe?[242-206*txt,240-184*txt,236-20*txt]:[30,52,206];const S=[196,199,205],K=[92+n2*58,42+n2*30,22+n2*12],mix=k=>(P[k]*paintv+S[k]*bare+K[k]*rust)*sh;
+  if(v>=SIDE&&cap===null){put('base',i,60,40,48);put('metal',i,0,0,0);put('rough',i,128,128,128);put('ao',i,255,255,255);H[i]=.5;continue}
+  put('base',i,mix(0),mix(1),mix(2));const m=bare*255;put('metal',i,m,m,m);const r=(.42*paintv+(.24+n2*.2)*bare+(.86+n2*.12)*rust)*255;put('rough',i,r,r,r);const a=Math.max(0,ao)*255;put('ao',i,a,a,a);
+  H[i]=.55-dent*.5+paintv*.035+rust*(n2-.35)*.3-(cap!==null?.12*sm(.86,.8,cap):0);}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,xr=y<SIDE*N?y*N+(x+1)%N:y*N+Math.min(N-1,x+1),xl=y<SIDE*N?y*N+(x+N-1)%N:y*N+Math.max(0,x-1),yu=Math.max(0,y-1)*N+x,yd=Math.min(N-1,y+1)*N+x;let nx=-(H[xr]-H[xl])*9,ny=(H[yd]-H[yu])*9;if(y>=SIDE*N-2){if(!CAP.some(c=>Math.hypot(x/N-c[0],y/N-c[1])<CR))nx=ny=0}else if(y<2)ny=0;const l=Math.hypot(nx,ny,1);put('normal',i,(nx/l*.5+.5)*255,(ny/l*.5+.5)*255,(1/l*.5+.5)*255);const h=H[i]*255;put('height',i,h,h,h)}
+ for(const k in im){M[k]=mkc();M[k].getContext('2d').putImageData(im[k],0,0)}
+ M.uv=mkc();const x=M.uv.getContext('2d'),q=24,s=N/q;for(let a=0;a<q;a++)for(let b=0;b<q;b++){x.fillStyle=(a+b)%2?`hsl(${230+a*6} 75% ${72-b*1.3}%)`:'#fff';x.fillRect(a*s,b*s,s+1,s+1)}
+ x.strokeStyle='#2a1620';x.lineWidth=5;x.strokeRect(3,3,N-6,N*SIDE-6);for(const c of CAP){x.beginPath();x.arc(c[0]*N,c[1]*N,CR*N,0,7);x.stroke()}
+}
+
+/* ---------- the toy train, from blueprints/wooden_train.json (cm; x along the track, y across, z up) ---------- */
+const BP={loco:{at:0,r:1.35,axles:[-2.6,3.1],parts:[['box',[9,4.2,1.7],[.4,0,1.75],'red'],['wedge',[1.8,4.2,1.7],[-4.75,0,1.6],'red'],['cylX',[1.7,5.4],[-1.9,0,4],'red'],['box',[3.9,4.2,4.4],[2.9,0,4.6],'red'],['roof',[5.2,4.9,1.7],[2.8,0,6.8],'yellow'],['cylZ',[.7,2.2],[-3.2,0,6.5],'black'],['cylZ',[.95,.8],[-3.2,0,7.7],'black'],['cylX',[.62,.75],[5.25,0,1.9],'steel']]},
+ car:{r:1.2,axles:[-2.55,2.55],parts:[['box',[8.2,4.2,4.9],[0,0,3.35],'body'],['roof',[8.8,4.7,1.25],[0,0,5.8],'body'],['cylX',[.62,.75],[-4.45,0,1.9],'steel'],['cylX',[.62,.75],[4.45,0,1.9],'steel'],...[-2.25,0,2.25].map(x=>['box',[1.35,4.24,1.3],[x,0,4.35],'dark'])]}};
+const BC={red:0x9e282c,yellow:0xdeb23c,black:0x222224,steel:0xbebcb6,blue:0x285c8c,green:0x3e7a3e,crimson:0xb02238,beech:0xcda06c,dark:0x140d0c};
+const TEXT={Engine:'"name": "Loco"\n"does": "pulls the train; rolls on 2 axles"\n{"shape": "cylinder", "axis": "x",\n "r": 1.7, "length": 5.4, "material": "red"}\n… 8 more parts',
+ Carriages:'"name": "Carriage"\n"does": "is pulled; rolls on 2 axles"\n"copies": Carriage_1_blue at x 11.0\n          Carriage_2_green at x 20.9\n          Carriage_3_red at x 30.8',
+ Wheels:'"wheels": {"r": 1.2, "width": 0.95,\n "axles": [-2.55, 2.55], "half_track": 2.62,\n "material": "beech", "pin": "steel"}\nOne wheel is made once, then placed again and again.',
+ Track:'"name": "Track"\n"does": "stands still; wheels rest in its\n two grooves"\n{"shape": "box", "size": [44, 7.0, 1.5],\n "material": "beech"}',
+ 'Must be true':'"must_have": {\n "count": {"_Wheel_": 16, …},\n "may_touch": ["Track"],\n "max_triangles": 12000\n}'};
+
+/* ---------- 3D ---------- */
+const PROF=[[.5,0],[.5,.05],[.5,.27],[.535,.33],[.5,.39],[.5,.61],[.535,.67],[.5,.73],[.5,.95],[.5,1]],TALL=1.5;
+const radius=t=>{for(let i=1;i<PROF.length;i++)if(t<=PROF[i][1]){const a=PROF[i-1],b=PROF[i],k=(t-a[1])/(b[1]-a[1]);return a[0]+(b[0]-a[0])*k}return .5};
+const barrel=(seg,dense)=>{const g=new THREE.BufferGeometry(),P=[],Q=[],U=[],I=[],ts=dense?Array.from({length:73},(_,i)=>i/72):PROF.map(p=>p[1]);
+ ts.forEach((t,j)=>{for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2,e=.012,sl=-(radius(Math.min(1,t+e))-radius(Math.max(0,t-e)))/(2*e*TALL);let r=radius(t);if(dense)r+=(fbm(i/seg,t*1.4,14)-.5)*.022;const c=Math.sin(a),s=Math.cos(a),l=Math.hypot(1,sl);P.push(c*r,TALL/2-t*TALL,s*r);Q.push(c/l,-sl/l,s/l);U.push(i/seg,1-t*SIDE)}});
+ for(let j=0;j<ts.length-1;j++)for(let i=0;i<seg;i++){const a=j*(seg+1)+i,b=a+seg+1;I.push(a,b,a+1,a+1,b,b+1)}
+ [1,-1].forEach((d,k)=>{const o=P.length/3,c=CAP[k];const inner=[[0,-.03],[.43,-.03],[.45,0],[.5,0]];inner.forEach(([r,h])=>{for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2;P.push(Math.sin(a)*r,d*(TALL/2+h),Math.cos(a)*r);Q.push(0,d,0);U.push(c[0]+Math.sin(a)*r/.5*CR,1-(c[1]+d*Math.cos(a)*r/.5*CR))}});for(let j=0;j<3;j++)for(let i=0;i<seg;i++){const a=o+j*(seg+1)+i,b=a+seg+1;if(j)d>0?I.push(a,b,a+1):I.push(a,a+1,b);d>0?I.push(a+1,b,b+1):I.push(a+1,b+1,b)}});
+ g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('uv2',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);if(dense)g.computeVertexNormals();return g};
+const CLAY=0xa85a42;
+const Stage=cv=>{const r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,preserveDrawingBuffer:false});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50),pv=new THREE.Group();sc.add(pv);
+ const room=new THREE.Scene(),box=(c,i,p,s)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...s),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(...p);room.add(m)};
+ box(0x8a6f68,.55,[0,0,0],[20,20,20]);box(0xffffff,9,[-6,5,4],[.2,6,4]);box(0xffe1d2,5,[7,3,2],[.2,8,2]);box(0xffffff,6,[0,9.5,0],[6,.2,6]);box(0xaab6ff,3,[2,1,-9],[8,5,.2]);box(0x40282a,.6,[0,-9.5,0],[19,.2,19]);
+ const pm=new THREE.PMREMGenerator(r);sc.environment=pm.fromScene(room,.03).texture;
+ const sun=new THREE.DirectionalLight(0xfff3ea,1.6);sun.position.set(-3,4,4);sc.add(sun);
+ const tex=(c,srgb)=>{const t=new THREE.CanvasTexture(c);if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+ const T={base:tex(M.base,1),metal:tex(M.metal),rough:tex(M.rough),normal:tex(M.normal),ao:tex(M.ao),uv:tex(M.uv,1)};
+ const mat=new THREE.MeshStandardMaterial(),mesh=new THREE.Mesh(barrel(28),mat);pv.add(mesh);const wires=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x2a1620,transparent:true,opacity:.55}));pv.add(wires);wires.scale.setScalar(1.002);
+ const S={r,sc,cam,pv,mesh,mat,wires,T,ry:-1.45,rx:.4,dirty:0};
+ S.look=o=>{mat.map=o.uv?T.uv:o.base?T.base:null;mat.color.set(mat.map?0xffffff:CLAY);mat.metalnessMap=o.metal?T.metal:null;mat.metalness=o.metal?1:0;mat.roughnessMap=o.rough?T.rough:null;mat.roughness=o.rough?1:.92;mat.normalMap=o.normal?T.normal:null;mat.normalScale.set(1,o.flip?-1:1);mat.aoMap=o.ao?T.ao:null;mat.aoMapIntensity=1;mat.needsUpdate=true;S.go()};
+ S.shape=(seg,dense)=>{mesh.geometry.dispose();mesh.geometry=barrel(seg,dense);S.tris=mesh.geometry.index.count/3;S.wire(wires.visible)};
+ S.wire=on=>{wires.visible=on;if(on){wires.geometry.dispose();wires.geometry=new THREE.WireframeGeometry(mesh.geometry)}S.go()};
+ S.draw=()=>{S.dirty=0;const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;if(S.W!==W||S.H!==H){r.setSize(W,H,false);S.W=W;S.H=H}cam.aspect=W/H;const dist=Math.max(4.15,3.1/Math.min(1,cam.aspect)*1.05);cam.position.set(0,0,dist);cam.updateProjectionMatrix();pv.rotation.set(S.rx,S.ry,0);r.render(sc,cam)};
+ S.go=()=>{if(!S.dirty)S.dirty=requestAnimationFrame(S.draw)};
+ let last=null;cv.addEventListener('pointerdown',e=>{last=[e.clientX,e.clientY];try{cv.setPointerCapture(e.pointerId)}catch{}});cv.addEventListener('pointermove',e=>{if(!last)return;S.ry+=(e.clientX-last[0])*.01;S.rx=Math.max(-.9,Math.min(.9,S.rx+(e.clientY-last[1])*.008));last=[e.clientX,e.clientY];S.go()});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>last=null);
+ cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(!d)return;e.preventDefault();S.ry+=d[0];S.rx=Math.max(-.9,Math.min(.9,S.rx+d[1]));S.go()});
+ const sizer=new ResizeObserver(S.go);sizer.observe(cv);S.wire(false);return S};
+
+/* the train viewer: same light and controls as the barrel, its own shapes */
+let toy=null,bpBroken=false,bpPick='';
+const Toy=cv=>{const S=Stage(cv);S.pv.remove(S.mesh,S.wires);const k=.047,root=new THREE.Group();root.scale.setScalar(k);root.position.set(0,-.12,0);S.pv.add(root);S.ry=.62;S.rx=.42;
+ const cyl=(r,l,n=28)=>new THREE.CylinderGeometry(r,r,l,n),wheels=[],items=[];
+ const geo=([t,z])=>{let g;if(t==='box'||t==='wedge'){g=new THREE.BoxGeometry(z[0],z[2],z[1]);if(t==='wedge'){const a=g.attributes.position;for(let i=0;i<a.count;i++)if(a.getX(i)<0&&a.getY(i)>0)a.setX(i,a.getX(i)+1.1);g=g.toNonIndexed();g.computeVertexNormals()}}
+  else if(t==='cylX')g=cyl(z[0],z[1]).rotateZ(Math.PI/2);else if(t==='cylZ')g=cyl(z[0],z[1]);else{const s=new THREE.Shape(),w=z[1]/2,e=z[2]*.42;s.moveTo(-w,0);s.lineTo(w,0);for(let i=0;i<=16;i++){const a=Math.PI*i/16;s.lineTo(w*Math.cos(a),e+(z[2]-e)*Math.sin(a))}g=new THREE.ExtrudeGeometry(s,{depth:z[0],bevelEnabled:false,curveSegments:4}).translate(0,0,-z[0]/2).rotateY(Math.PI/2)}return g};
+ const add=(parent,g,c,kind,at)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:BC[c],roughness:c==='steel'?.3:.6,metalness:c==='steel'?1:0})),l=new THREE.LineSegments(new THREE.EdgesGeometry(g,25),new THREE.LineBasicMaterial({color:0x2a1620}));m.position.set(at[0],at[2],-at[1]);m.add(l);parent.add(m);items.push({m,l,c,kind});return m};
+ const car=(d,x,body,kind)=>{const g=new THREE.Group();g.position.x=x-15.4;root.add(g);d.parts.forEach(p=>add(g,geo(p),p[3]==='body'?body:p[3],kind,p[2]));for(const ax of d.axles)for(const y of[-2.62,2.62]){const w=add(g,cyl(d.r,.95,26).rotateX(Math.PI/2),'beech','Wheels',[ax,y,d.r]);const pin=add(w,cyl(.3,1.15,12).rotateX(Math.PI/2),'steel','Wheels',[0,0,0]);const dot=add(w,cyl(.14,1.02,10).rotateX(Math.PI/2),'dark','Wheels',[0,0,d.r*.62]);w.userData.r=d.r;wheels.push(w)}return g};
+ car(BP.loco,0,'red','Engine');const cars=[[11,'blue'],[20.9,'green'],[30.8,'crimson']].map(([x,c])=>car(BP.car,x,c,'Carriages'));add(root,new THREE.BoxGeometry(44,1.3,7),'beech','Track',[0,0,-.65]);for(const[y,w]of[[0,3.99],[3.37,.255],[-3.37,.255]])add(root,new THREE.BoxGeometry(44,.2,w),'beech','Track',[0,y,.1]);
+ let look=2,roll=0,then=0;S.paint=()=>{for(const{m,l,c,kind}of items){const hit=bpPick===kind;m.material.color.set(look===2?BC[c]:c==='dark'?0x6d5a55:0xb9a39b).convertSRGBToLinear();m.material.metalness=look===2&&c==='steel'?1:0;m.material.transparent=look===0;m.material.opacity=look===0?.06:1;m.material.depthWrite=look!==0;m.material.emissive.set(hit?0x2338d8:0);m.material.emissiveIntensity=hit?.75:0;m.material.needsUpdate=true;l.visible=look===0||hit;l.material.color.set(hit?0x2338d8:0x2a1620)}cars[1].visible=!bpBroken;S.go()};
+ S.look=i=>{look=i;S.paint()};const spin=t=>{if(!roll)return;const d=Math.min(.05,(t-then)/1000||0);then=t;for(const w of wheels)w.rotation.z+=d*5/w.userData.r;S.go();requestAnimationFrame(spin)};S.roll=on=>{roll=on;then=performance.now();if(on)requestAnimationFrame(spin)};return S};
+const LOOKS=[['1. Blueprint','Just the sizes and places from the text file.'],['2. Gray shapes','Big shapes only. This is where wrong proportions are cheap to fix.'],['3. Flat colors','One color per part. The real prop then gets wood grain, chipped paint and dirt.']];
+const bpLook=i=>{$$('#bpLook button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('#bpNote').textContent=LOOKS[i][1];toy?.look(i)};
+$('#bpLook').innerHTML=LOOKS.map(l=>`<button>${l[0]}</button>`).join('');$$('#bpLook button').forEach((b,i)=>b.onclick=()=>bpLook(i));
+const bpCheck=()=>{const n=bpBroken?2:3,w=bpBroken?12:16,t=bpBroken?'8,944':'11,632';$('#bpChecks').innerHTML=[[!bpBroken,`Carriages: ${n} of 3`],[!bpBroken,`Wheels: ${w} of 16`],[true,'Nothing overlaps'],[true,`Triangles: ${t}, limit 12,000`]].map(([ok,x])=>`<li class="${ok?'':'bad'}"><b>${ok?'Pass':'Fail'}</b>${x}</li>`).join('')+`<li><b>So</b>${bpBroken?'the builder stops here and lists the faults. No time is wasted on textures.':'the builder goes on to bake the textures.'}</li>`};
+$('#bpBreak').onclick=e=>{bpBroken=!bpBroken;e.currentTarget.setAttribute('aria-pressed',bpBroken);e.currentTarget.textContent=bpBroken?'Put it back':'Take a carriage away';bpCheck();toy?.paint()};
+$('#bpRoll').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Stop the wheels':'Turn the wheels';toy?.roll(on)};
+$('#bpParts').innerHTML=Object.keys(TEXT).map(k=>`<button class="btn alt" aria-pressed="false">${k}</button>`).join('');
+const bpShow=k=>{bpPick=k;$$('#bpParts button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===k));$('#part').textContent=TEXT[k];toy?.paint()};$$('#bpParts button').forEach(b=>b.onclick=()=>bpShow(b.textContent));
+
+const ALL={base:1,metal:1,rough:1,normal:1,ao:1};let si=0,hero=null,extra=null;
+const showStage=i=>{si=i;const s=STAGE[i];$('#now').innerHTML=`<h3>${s[1]}</h3><p>${s[2]}</p>`;$$('#steps button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));const on=$$('#steps button')[i],bar=$('#steps');bar.scrollTo({left:on.offsetLeft-bar.offsetLeft-50});$('#prev').disabled=!i;$('#next').textContent=i===8?'Start from the picture':'Next stage';
+ const flat=$('#flat1'),fk={5:'uv',6:'base',7:'metal',8:'normal'}[i];flat.hidden=!fk;if(fk)flat.getContext('2d').drawImage(M[fk],0,0,256,256);if(!hero)return;
+ hero.pv.remove(extra);extra=null;hero.mesh.visible=i>2;hero.wires.visible=false;
+ if(i<2){extra=hero.card(i);hero.pv.add(extra)}else if(i===2){extra=hero.blocks;hero.pv.add(extra)}
+ if(i<3)hero.ry=-.1;else if(i===5)hero.ry=-.35;else hero.ry=-1.45;if(i>2){hero.shape(i===3?120:28,i===3);hero.look(i<5?{}:i===5?{uv:1}:i===6?{base:1}:i===7?{base:1,metal:1,rough:1}:ALL);if(i<5)hero.wire(true)}hero.go()};
+$('#steps').innerHTML=STAGE.map(s=>`<button>${s[0]}</button>`).join('');$$('#steps button').forEach((b,i)=>b.onclick=()=>showStage(i));$('#next').onclick=()=>showStage((si+1)%9);$('#prev').onclick=()=>showStage(Math.max(0,si-1));
+
+const on={base:1,metal:1,rough:1,normal:1,ao:1};let lab=null,flip=0;
+const info=i=>{const m=MAPS[i],off=m[0]!=='height'&&!on[m[0]];$('#mapinfo').innerHTML=`<b>${m[1]}${off?', switched off':''}</b><p style="margin-bottom:0">${m[3]}</p>`};
+$('#maps').innerHTML=MAPS.map(m=>`<button aria-pressed="true"><canvas width="192" height="192"></canvas>${m[1]}<i>${m[2]}</i></button>`).join('');
+$$('#maps button').forEach((b,i)=>{b.querySelector('canvas').getContext('2d').drawImage(M[MAPS[i][0]],0,0,192,192);b.onclick=()=>{const k=MAPS[i][0];if(k!=='height'){on[k]=on[k]?0:1;b.setAttribute('aria-pressed',!!on[k]);lab?.look({...on,flip})}info(i)}});info(0);
+const setTri=()=>{const s=+$('#tri').value;if(lab){lab.shape(s);$('#triN').textContent=lab.tris.toLocaleString()+' triangles'}else $('#triN').textContent=s+' sides'};$('#tri').oninput=setTri;
+$('#wire').onclick=e=>{const p=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',p);lab?.wire(p)};$('#flip').onclick=e=>{flip=flip?0:1;e.currentTarget.setAttribute('aria-pressed',!!flip);lab?.look({...on,flip})};
+
+try{
+ hero=Stage($('#gl1'));
+ /* photo: render the finished barrel once, then show it as a flat card */
+ const shot=bg=>{const rt=new THREE.WebGLRenderTarget(640,640);rt.texture.encoding=THREE.sRGBEncoding;const c=new THREE.PerspectiveCamera(30,1,.1,50);c.position.set(0,0,4.1);const r=hero.r;hero.shape(64);hero.look(ALL);hero.wires.visible=false;hero.pv.rotation.set(.4,-1.45,0);r.setClearColor(bg?0xd9c3a5:0,bg?1:0);r.setRenderTarget(rt);r.clear();r.render(hero.sc,c);r.setRenderTarget(null);r.setClearColor(0,0);const t=rt.texture;t.anisotropy=8;return t};
+ const shots=[shot(1),shot(0)];
+ hero.card=i=>{const g=new THREE.Group(),p=new THREE.Mesh(new THREE.PlaneGeometry(1.75,1.75),new THREE.MeshBasicMaterial({map:shots[i],transparent:true,side:THREE.DoubleSide,toneMapped:false}));g.add(p);const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1.75,1.75)),i?new THREE.LineDashedMaterial({color:0x2a1620,dashSize:.06,gapSize:.05}):new THREE.LineBasicMaterial({color:0x2a1620}));e.computeLineDistances();g.add(e);g.rotation.set(-.3,-.25,0);return g};
+ {const n=20,st=TALL/n,pts=[];for(let y=0;y<n;y++)for(let x=-9;x<=9;x++)for(let z=-9;z<=9;z++){const d=Math.hypot(x,z)*st,R=radius((y+.5)/n)+.01;if(d<=R&&(d>R-st*1.6||y===0||y===n-1))pts.push([x*st,(y+.5)*st-TALL/2,z*st])}
+  const b=new THREE.InstancedMesh(new THREE.BoxGeometry(st*.93,st*.93,st*.93),new THREE.MeshStandardMaterial({color:CLAY,roughness:.75}),pts.length),m=new THREE.Matrix4();pts.forEach((p,i)=>b.setMatrixAt(i,m.makeTranslation(...p)));hero.blocks=b}
+ toy=Toy($('#gl3'));toy.look(2);
+ lab=Stage($('#gl2'));lab.look({...on,flip});setTri();
+}catch(err){console.warn(err);hero=lab=toy=null;$$('.stage .hint').forEach(h=>h.textContent='3D needs WebGL, which this browser has switched off. The text and maps still work.')}
+setTri();showStage(8);bpLook(2);bpCheck();$('#part').textContent=TEXT.Wheels;
+}
+</script>
+
+</body></html>

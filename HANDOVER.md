@@ -30,6 +30,7 @@ This replaces the earlier Gemini handover, where the project was called OpenMars
 11. **Repeated or thin parts are built by code**, never generated: spokes, wheels, rails, slats, bolts. Build one and repeat it.
 12. **Count and measure with code, not by looking.** In one 2026 test, 16 vision models counted correctly 92% of the time on normal pictures, and 50% when the count was unusual.
 13. **A failed check means fixing the prop,** not raising the limit.
+14. **Keep the learning page true.** `docs/learn/index.html` is how the owner learns the project. When a phase, result, file or decision changes, update it in the same piece of work, publish it to the [same link](https://claude.ai/artifact/D4qaJaabSfrtj7PPsoXwJa), and commit the copy here. Keep it private, and keep it in plain words.
 
 ## Blueprints
 
@@ -46,7 +47,23 @@ It builds separate named parts, checks them, unwraps them onto one sheet, bakes 
 
 ## Moving parts in Unreal
 
-From Epic's documentation. **Not tried by us yet.**
+```bash
+blender -b --factory-startup -P tools/export_unreal.py -- blueprints/wooden_train.json built_folder fbx_folder
+UnrealEditor-Cmd.exe Project.uproject -run=pythonscript -script="tools/unreal_import.py fbx_folder" -AllowCommandletRendering
+UnrealEditor.exe Project.uproject -UseFixedTimeStep -FPS=60 -ExecCmds="py tools/unreal_roll_test.py fbx_folder"
+```
+
+Use full paths, and an empty test project with the Python and Editor Scripting plugins on. The results land in the FBX folder as `unreal_check.json` and `roll_check.json`. Tested with the wooden train in Unreal 5.9.0.
+
+**Learned by testing**
+
+- **Small things roll too slowly by default.** Unreal raises the inertia of small bodies ("inertia conditioning", for anything under about 40 cm across, in Epic's `MassConditioning.cpp`). Turn it off per moving part: Physics > Advanced > Inertia Conditioning. Then check that the prop still stands still.
+- **Wheel collision needs about 64 sides.** On the same slope, 32 sides rolled 39 cm, 64 rolled 50.5 and 128 rolled 54. At 128 the train crept 1 cm along a flat track. The test keeps Unreal from putting slow bodies to sleep, which would hide this.
+- **Unreal 5.9 switches Nanite on at import,** and then reports a lower triangle count than the mesh has. The importer turns it off for these small parts.
+- **Always test with a control.** A plain ball and a train with locked axles showed that the fault was in Unreal's settings, not in the train.
+- **Known gap:** before the full-size textures loaded, paint colors bled onto the wheels. The same may show at low texture settings, so the bake probably needs wider padding.
+
+**From Epic's documentation**
 
 - One FBX per moving part. The scene origin becomes its turning point, so put the axle or hinge there.
 - Name collision shapes after the mesh: `UBX_` box, `USP_` sphere, `UCP_` capsule, `UCX_` any closed convex shape. Users report that these names do not work through GLB.

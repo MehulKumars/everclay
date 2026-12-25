@@ -6,6 +6,10 @@ A free, open pipeline that turns pictures and bare meshes into game-ready assets
 
 **[Watch the one-minute demo](media/everclay-demo.mp4)** (with sound). It is a concept demo of where the project is going: the props are drawn in code, not made by the AI yet, and the agent scene shows a planned feature. The video's own source is in [`video/`](video/README.md).
 
+## New here? Learn the whole project
+
+**[How Everclay works](https://claude.ai/artifact/D4qaJaabSfrtj7PPsoXwJa)** explains it from zero, with things to try. The link is private to its owner. The same page is in this repo at [`docs/learn/index.html`](docs/learn/index.html). GitHub only shows its code, so download the repo and open the file in a browser.
+
 ## Start here
 
 1. Read [PLAN.md](PLAN.md).
@@ -21,12 +25,15 @@ Working with a coding agent? Give it [HANDOVER.md](HANDOVER.md).
 | Path | What it is | Tested so far |
 |---|---|---|
 | `notebooks/01_image_to_3d.ipynb` | Up to 10 pictures to GLBs with UVs and PBR maps | Graph accepted by ComfyUI 0.50.0. Mesh, UV, normal and AO steps run on CPU, including a failed picture and a crash. **Full GPU run on Kaggle's free T4 on 25 Dec 2026** with the sample axe, then nine own props at 512. 1024 works but is much slower. The color matching step has only been rehearsed on a PC |
-| `tools/build_blueprint.py`, `blueprints/` | Builds a prop from a parts list in Blender: separate parts, turning wheels, PBR maps, and checks that must pass. No GPU | One toy train, Blender 4.5.14. Refused a copy with a missing carriage. Not opened in Unreal yet |
+| `tools/build_blueprint.py`, `blueprints/` | Builds a prop from a parts list in Blender: separate parts, turning wheels, PBR maps, and checks that must pass. No GPU | One toy train, Blender 4.5.14. Refused a copy with a missing carriage. Works in Unreal, see the next row |
+| `tools/export_unreal.py`, `tools/unreal_import.py`, `tools/unreal_roll_test.py` | Takes a blueprint prop into Unreal: one FBX per part with collision shapes, import with a size check, then a rolling test | The toy train in Unreal 5.9.0 on 25 Dec 2026: size, triangles and collision as planned, wheels roll without sliding. One prop only |
 | `tools/match_colours.py` | Corrects a model's colors against the picture it came from. No GPU | Nine props closer to their pictures on held-back areas. Refused 43 of 45 wrong pictures, with the limit chosen on that same set |
 | `notebooks/02_train_metallic.ipynb` | First training run: predicts metallic maps | Whole notebook run on CPU with made-up data. **Real data and GPU not run yet** |
 | `workflows/*.api.json` | The same 3D graph for ComfyUI's API, at 512 and 1024 | Accepted by ComfyUI 0.50.0 |
 | `video/`, `media/` | The concept demo video and the code that draws it | Rendered from this source |
 | `docs/LICENCES.md` | What may be used in a free or commercial release | Read from the sources on 24 and 25 Dec 2026 |
+| `docs/learn/` | The learning page and its pictures | Opened in a browser at desktop and phone width |
+| `docs/RESEARCH.md` | How to make better props: two rounds of research | Key claims checked at the source |
 | `docs/SOURCES.md` | Where every number comes from | |
 
 Run `python tests/test_repo.py` after changing a notebook or workflow.

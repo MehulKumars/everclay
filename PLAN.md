@@ -104,11 +104,27 @@ Run notebook 01 on Kaggle at `GRID = 512`: first with the sample, then with five
 **Build next, in this order**
 
 1. Save the raw TRELLIS.2 mesh from one wheelchair run, to settle where the spokes go wrong. Two other projects found holes in TRELLIS.2 props this way, and disagree about the cause.
-2. Put the wooden train in Unreal, then one door: size, turning, collision. An import problem is cheapest to find early.
+2. ~~Put the wooden train in Unreal~~ **Done on 25 December 2026**, see below. Next, one door with a hinge and a stop.
 3. Add a spoked wheel to the blueprint builder, and rebuild the wheelchair from a blueprint plus the generated frame.
 4. Take real surface pictures (CC0) into the bake, so wood and paint stop looking computer-made.
 5. Try the hard cases, the rag doll and the rocking horse's tail. We found no proven recipe for soft things.
 6. Optional: one Kaggle test of Code Any Shape, a new Apache-2.0 model that writes a short Blender program for a shape. It learned from plain gray renders only, and an early user got bad results from photos. It asks for a 16 GB card, so it may not fit on a T4. Give it gray renders of our own meshes, in a sandbox.
+
+**The train in Unreal 5.9.0** (empty test project, `tools/unreal_roll_test.py`)
+
+| Check | Result |
+|---|---|
+| Size, triangles, collision shapes of the 7 different parts | All as planned |
+| 1.5 s standing on its own track | Moves up to 0.6 mm, then stays |
+| 1.5 s on a 4 degree slope | Rolls 50.3 to 51.7 cm, 71 to 74% of a perfect roll |
+| Rolling or sliding | Distance and wheel turning agree within 1% |
+| Wheels on their axles | Within 0.01 mm |
+| Control: same train, axles locked | Moves 0.05 mm, so the wheels really do the work |
+| Control: a plain ball | 53.0 cm, and school physics says 54.9 |
+
+With Unreal's normal settings the train covered only 24 to 27% of the perfect distance, and so did not pass. The plain ball was slow too (9.8 cm), so the cause was not the train: Unreal makes small things harder to spin. Turning that off on the moving parts fixed it. The pass mark, half the distance of a frictionless slide, was set before the first run. The train would miss a stricter 80% mark.
+
+Not covered: the carriages are not hooked together, nobody has pushed or dropped the train, and the owner has not judged how it looks in Unreal.
 
 - **Pass:** at least 7 of the nine props accepted by the owner, seen side by side with the input picture, and at least 3 of them working in Unreal. I chose that bar.
 - **If it fails:** ship only the kinds of props that pass, and say so openly.
@@ -174,7 +190,7 @@ There is ready-made code for this. One project used 188 shoe models and 11.8 hou
 
 ## What I could not verify
 
-- How the props look and behave in Unreal. Nothing has been imported yet.
+- How anything except the wooden train behaves in Unreal. Doors, soft props and AI-made props have not been imported.
 - Peak RAM so far is 12.2 GB; the 21 GB figure above is from Glaise3D's own loader.
 - The blueprint method on anything but one boxy toy and one pair of wheels. An AI agent wrote that blueprint from the photo, with sizes judged by eye.
 - What people say on Reddit: it refused our tools, so it is missing from the research.
