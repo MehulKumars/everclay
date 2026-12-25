@@ -1,6 +1,6 @@
 # Everclay: handover for the coding agent
 
-This replaces the earlier Gemini handover, where the project was called OpenMarso. Read [PLAN.md](PLAN.md) first: it has the phases and pass checks. Work on one phase at a time.
+This replaces the earlier Gemini handover, where the project was called OpenMarso. Read [PLAN.md](PLAN.md) first: it has the phases and pass checks. Work on one phase at a time. **The current phase is 1b:** the owner rejected the first nine props, so quality comes before the MCP server.
 
 ## What changed from the Gemini version
 
@@ -9,7 +9,8 @@ This replaces the earlier Gemini handover, where the project was called OpenMars
 | Hunyuan3D 2.1 or TRELLIS.2 | TRELLIS.2 only | Hunyuan's licence excludes the EU, UK and South Korea, and bans using outputs to improve other models |
 | Bake with nvdiffrast | ComfyUI's own baking nodes, or Blender | nvdiffrast is for non-commercial research and evaluation only |
 | ComfyUI-3D-Pack | Nodes built into ComfyUI 0.50.0 | TRELLIS.2, UV unwrap, remesh and baking are now native |
-| Detect the local GPU and pick a tier | Remote worker first | The owner has no suitable GPU |
+| Detect the local GPU and pick a tier | Remote worker first | The owner's laptop has an 8 GB RTX 5050. TRELLIS.2 has not been tried on it. Blender work runs there fine |
+| One picture in, one finished mesh out | Parts list first, then code-built and generated parts | The model fuses parts, miscounts them and tangles thin ones |
 | `generate_3d` returns the asset | It returns a job ID | Remote runs take minutes and may queue |
 | CLIP/SigLIP search | SQLite text search first | Simpler; add embeddings when search actually fails |
 | Custom web canvas | Not planned | ComfyUI already has one |
@@ -25,6 +26,31 @@ This replaces the earlier Gemini handover, where the project was called OpenMars
 7. **Measure, then claim.** No speed or memory figure goes in the docs without the machine it came from.
 8. **Secrets stay out of the repo.** Kaggle and Modal tokens live in their own config files or environment variables.
 9. **Ask before spending money** or publishing anything.
+10. **No prop without a blueprint.** Write down the parts, counts, sizes, materials and moving parts before generating anything.
+11. **Repeated or thin parts are built by code**, never generated: spokes, wheels, rails, slats, bolts. Build one and repeat it.
+12. **Count and measure with code, not by looking.** In one 2026 test, 16 vision models counted correctly 92% of the time on normal pictures, and 50% when the count was unusual.
+13. **A failed check means fixing the prop,** not raising the limit.
+
+## Blueprints
+
+```bash
+blender -b --factory-startup -P tools/build_blueprint.py -- blueprints/wooden_train.json out 2048
+```
+
+It builds separate named parts, checks them, unwraps them onto one sheet, bakes base color, roughness, metallic, normal and AO, and saves a GLB. If a check fails, it stops before baking with exit code 1 and lists the faults in `checks.json`.
+
+- **Shapes so far:** `box`, `wedge`, `cylinder`, `roof`, `line_frame`, plus `holes`, `bevel`, `wheels` and `copies`. Add a shape only when a prop needs it.
+- **`must_have`:** `count` (how many parts have this word in their name), `may_touch` (bodies allowed to touch others) and `max_triangles`.
+- **Known gaps in the checks:** wheels are always placed on the ground line, so the ground check cannot fail yet. Nothing checks wheels against the body, and overlap uses boxes around each body, not its exact shape.
+- **Tested on** the wooden train only, with Blender 4.5.14. A copy with one carriage removed was refused, as it should be.
+
+## Moving parts in Unreal
+
+From Epic's documentation. **Not tried by us yet.**
+
+- One FBX per moving part. The scene origin becomes its turning point, so put the axle or hinge there.
+- Name collision shapes after the mesh: `UBX_` box, `USP_` sphere, `UCP_` capsule, `UCX_` any closed convex shape. Users report that these names do not work through GLB.
+- The shape you see and the shape physics uses are different things. Use simple shapes first, and [CoACD](https://github.com/SarahWeiii/CoACD) (MIT) only for free-form parts.
 
 ## Layout to build in phase 2
 
@@ -52,6 +78,7 @@ States: `queued`, `running`, `done`, `failed`. A failed job always has a readabl
 
 | Tool | Returns | Phase |
 |---|---|---|
+| `build_prop(blueprint, texture_size=2048)` | `job_id`, then a GLB and `checks.json`. Runs in Blender on the PC, no GPU needed | 2 |
 | `generate_3d(images, faces=20000, texture_size=2048, grid=512, seed=42)` | `job_id`; takes several pictures, because each Kaggle run has a long start-up | 2 |
 | `job_status(job_id)` | state, seconds, asset IDs, error | 2 |
 | `search_library(query, kind="mesh", limit=5)` | asset ID, paths, thumbnail, licence notes | 2 |

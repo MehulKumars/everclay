@@ -1,9 +1,10 @@
 # Everclay: the plan
 
-Researched on 24 December 2026. Sources are in [docs/SOURCES.md](docs/SOURCES.md).
+Researched on 24 and 25 December 2026. Sources are in [docs/SOURCES.md](docs/SOURCES.md).
 
 ## The short version
 
+- **Plan the parts, then build them.** One picture-to-3D run makes a good-looking shell that does not know what its parts are. From now on a prop starts as a parts list. Code builds the regular parts, such as wheels, spokes and boxes. TRELLIS.2 makes the free-form ones. See [phase 1b](#phase-1b--make-the-props-good-enough).
 - **You do not need to train anything to get a useful tool.** Open models already cover image to 3D, and PBR texturing of existing meshes.
 - **Use Kaggle first, not Colab.** Both have free T4 GPUs, but free Colab has about 12.7 GB of system RAM and Kaggle about 30 GB. Another project measured TRELLIS.2 using 21 GB or more.
 - **Colab is best for cheap paid hours.** $9.99 buys 100 units, which is roughly 52 to 65 hours on a 24 GB L4.
@@ -66,15 +67,54 @@ Run notebook 01 on Kaggle at `GRID = 512`: first with the sample, then with five
 |---|---|---|---|---|
 | Sample axe (512, Kaggle T4) | 115, twice | 8.0 to 8.6 GB | 10.6 to 10.8 GB | Not imported yet. 20,000 triangles, watertight, complete from all four sides |
 | Nine own props (512, 50,000 triangles, Kaggle T4) | 88 to 289 | 8.1 to 10.1 GB | 10.8 to 11.1 GB | Not imported yet. 9 of 9 finished, 6 watertight. Two are wrong: the toy train has one carriage too few, and the play kitchen lost its oven window |
-| The same props at `GRID = 1024`, first four | 356 to 3,267 | 11.0 to 13.3 GB | 11.5 to 12.2 GB | Fits on a free T4, but 3 to 13 times slower. Quality not compared yet |
+| The same props at `GRID = 1024` | 231 to 3,387 | 11.0 to 13.3 GB (first four) | 11.5 to 12.2 GB (first four) | Mixed. It brought back the oven window and clearer eyes, but washed out other colors, and the train still had one carriage too few. **Keep 512 as the default** |
 
 - **Pass:** at least 3 of 5 are usable in Unreal after no more than small fixes.
 - **If the T4 fails:** buy 100 Colab units and use an L4.
 - **T4 risk: cleared for 512** on 25 December 2026. Kaggle's PyTorch could not run one UV solve on a T4, so notebook 01 now does that step on the CPU. A run from scratch, installs and downloads included, took 4 min 16 s.
 - **Colors:** TRELLIS.2 painted most of the nine props too dark, a [known limit](https://github.com/microsoft/TRELLIS.2/issues/43). `tools/match_colours.py` corrects the base color against the input picture on the CPU, in about 40 s a prop on a desktop PC. On parts of the picture held back from learning, the typical color error fell from 15.5 to 7.2 (CIELAB distance, average of nine props). It cannot bring back lost detail, such as a smudged face.
 
+### Phase 1b · Make the props good enough
+**Do this before phase 2.** The owner looked at the nine props and rejected them: tangled wheelchair spokes, a rocking-horse tail like a stick, train wheels melted into the track, weak materials. Automating that would only make bad props faster.
+
+**What we measured** (25 December 2026, the owner's PC)
+
+| Fault | What we found |
+|---|---|
+| Tangled spokes | Probably the model, not our clean-up. A perfect test wheel kept every spoke through a copy of our clean-up maths, only thicker (2 mm became 3.6 to 3.9 mm). One saved raw mesh would settle it |
+| UVs | 90 to 1,416 separate pieces per prop, and 13% to 42% of them under 16 pixels wide |
+| Roughness | Almost the same value everywhere on all nine props, so every surface shines alike |
+| Metallic | Wrong on one prop: 92% of the TV trolley is neither metal nor non-metal |
+
+**What we tried**
+
+| Test | Before | After | Still wrong |
+|---|---|---|---|
+| Wheelchair: both big wheels replaced by code-built ones | Web of spokes, 49,990 triangles | 24 of 24 spokes reach hub and rim, wheels turn, 42,442 triangles | Position and spoke count measured by hand. New wheels have plain colors |
+| Wooden train: whole prop built from [a blueprint](blueprints/wooden_train.json) | 2 carriages, wheels melted into the track, about 50,000 triangles | 3 carriages, 16 separate wheels that turn, 11,632 triangles | Sizes read off the photo by eye. Wear follows rules, not the photo's own scratches. A boxy toy is the easiest case |
+
+**The order for every prop.** Someone looks at each stage before the next one starts. Finding a wrong shape in gray costs minutes; finding it after texturing costs the whole prop.
+
+1. **Blueprint:** a JSON list of parts with count, size, material, what it touches, what moves and around which point, and what must be true.
+2. **Gray shapes:** `tools/build_blueprint.py` for regular parts, TRELLIS.2 for free-form parts, one part at a time. Counts, gaps, overlaps and triangles are checked by code.
+3. **Flat colors:** one average color per part, compared with the picture.
+4. **Materials:** a different roughness for each material, wear only where something would rub or knock, then bake.
+5. **Unreal:** real size, turning points on the real axle or hinge, simple collision shapes.
+
+**Build next, in this order**
+
+1. Save the raw TRELLIS.2 mesh from one wheelchair run, to settle where the spokes go wrong. Two other projects found holes in TRELLIS.2 props this way, and disagree about the cause.
+2. Put one door and one wheel in Unreal: size, turning, collision. If this fails, nothing later matters.
+3. Add a spoked wheel to the blueprint builder, and rebuild the wheelchair from a blueprint plus the generated frame.
+4. Take real surface pictures (CC0) into the bake, so wood and paint stop looking computer-made.
+5. Try the hard cases, the rag doll and the rocking horse's tail. We found no proven recipe for soft things.
+6. Optional: one Kaggle test of Code Any Shape, a new Apache-2.0 model that writes a short Blender program for a shape. It learned from plain gray renders only, and an early user got bad results from photos. Give it gray renders of our own meshes, in a sandbox.
+
+- **Pass:** at least 7 of the nine props accepted by the owner, seen side by side with the input picture, and at least 3 of them working in Unreal. I chose that bar.
+- **If it fails:** ship only the kinds of props that pass, and say so openly.
+
 ### Phase 2 · The tool your agent can call
-- MCP server with `generate_3d`, `job_status`, `search_library` and `import_to_unreal`.
+- MCP server with `build_prop`, `generate_3d`, `job_status`, `search_library` and `import_to_unreal`.
 - Kaggle worker using Kaggle's official command-line tool: `kernels push` starts a GPU run, `kernels status` checks it, `kernels output` downloads the result.
 - Library in SQLite with thumbnails. Plain text search first; add AI search only when it falls short.
 - **Pass:** you ask Claude Code for "a rusty oil barrel", and it appears in Unreal with correct materials and no manual steps.
@@ -134,7 +174,10 @@ There is ready-made code for this. One project used 188 shoe models and 11.8 hou
 
 ## What I could not verify
 
-- How the props look in Unreal, and whether `GRID = 1024` is worth its extra time. Peak RAM so far is 12.2 GB; the 21 GB figure above is from Glaise3D's own loader.
+- How the props look and behave in Unreal. Nothing has been imported yet.
+- Peak RAM so far is 12.2 GB; the 21 GB figure above is from Glaise3D's own loader.
+- The blueprint method on anything but one boxy toy and one pair of wheels. An AI agent wrote that blueprint from the photo, with sizes judged by eye.
+- What people say on Reddit: it refused our tools, so it is missing from the research.
 - The color matching inside a real Kaggle run. It was rehearsed on a PC with saved results, only with pictures on plain white backgrounds.
 - Notebook 02 on a real GPU with the real dataset.
 - Kaggle's terms on commercial use. The page would not load, so read it before selling anything made there.

@@ -1,6 +1,6 @@
 # Licences
 
-Checked on 24 December 2026. This is a working summary, not legal advice. Read the licence itself before a commercial release.
+Checked on 24 and 25 December 2026. This is a working summary, not legal advice. Read the licence itself before a commercial release.
 
 ## Safe to build on
 
@@ -17,6 +17,11 @@ Checked on 24 December 2026. This is a working summary, not legal advice. Read t
 | BiRefNet | Background removal | MIT | |
 | CuMesh, FlexGEMM | TRELLIS.2 helpers | MIT | |
 | Sensei environment workflow | Scene building | MIT | Marso's skills and plugins are separate |
+| Poly Haven, ambientCG | Surface pictures for baking | CC0 | No credit needed |
+| CoACD | Collision shapes for free-form parts | MIT | |
+| Khronos glTF Asset Auditor | Checking UVs and textures | Apache-2.0 | Not tried yet |
+| Code Any Shape code and weights | Optional test in phase 1b | Apache-2.0 | It writes programs: run them in a sandbox only |
+| Blender | Building and baking props | GPL-3.0 | Scripts that use its Python API should have a GPL-compatible licence when we publish them. Apache-2.0 is compatible with GPL-3.0. Its licence page would not load on 25 December, so check it before release |
 | MatSynth | Training data | CC0 and CC-BY, per material | Credit CC-BY authors: notebook 02 writes `ATTRIBUTION.csv` |
 
 ## Not for a free or commercial release
@@ -28,9 +33,12 @@ Checked on 24 December 2026. This is a working summary, not legal advice. Read t
 | UltraTex weights | Built on FLUX.2 klein 9B and FLUX.1-dev, both non-commercial |
 | UltraTex port to Qwen-Image 2.1 | The port is MIT, but Qwen-Image **2.1** is non-commercial |
 | CHORD (Ubisoft) | Research only |
+| Dust 9B | CC BY-NC 4.0 |
 
 ## Check each item
 
+- **Pixal3D:** its model page says MIT and also blocks EU users. A question about commercial use is open and unanswered ([issue 33](https://github.com/TencentARC/Pixal3D/issues/33)). Not used until that is settled.
+- **Ministry of Flat (UV tool):** free for commercial meshes, but our notes say it may not run in a cloud service or be shipped with a product. Read its licence before using it.
 - **TexVerse:** each object has its own licence. About 82% are CC-BY or CC0; about 15% are non-commercial. Filter with `metadata.json`.
 - **G-buffer TexVerse:** its card says CC0, but it was rendered from TexVerse objects that mostly are not. Filter by the original object's licence.
 - **Objaverse-XL:** each object has its own licence.

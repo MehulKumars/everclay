@@ -38,6 +38,16 @@ def main():
     body = tool.split('\n"""\n', 1)[1].split('\n\nif __name__ == "__main__":')[0].rstrip()
     assert body in cells("01_image_to_3d.ipynb"), "notebook 01 and tools/match_colours.py differ"
 
+    # every blueprint only uses materials it defines, and says what must be true
+    for path in (ROOT / "blueprints").glob("*.json"):
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        assert plan["must_have"]["count"] and plan["must_have"]["max_triangles"], f"{path.name}: must_have is incomplete"
+        for group in plan["groups"]:
+            for copy_ in group.get("copies", [{}]):
+                for part in group["parts"]:
+                    name = copy_.get(part["material"], part["material"])
+                    assert name in plan["materials"], f"{path.name}: unknown material {name}"
+
     # links between the docs work
     for doc in ROOT.rglob("*.md"):
         if "node_modules" in doc.parts:

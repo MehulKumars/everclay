@@ -1,0 +1,259 @@
+{
+ "name": "wooden_train",
+ "unit": "cm",
+ "size_note": "Toy train. Wheel 2.4 cm across, whole set about 43 cm long. x = along the track (front is -x), y = across, z = up. z 0 is the top of the track.",
+ "materials": {
+  "red": {
+   "kind": "worn_paint",
+   "color": [158, 40, 44],
+   "wear": 0.6
+  },
+  "blue": {
+   "kind": "worn_paint",
+   "color": [40, 92, 140],
+   "wear": 0.7
+  },
+  "green": {
+   "kind": "worn_paint",
+   "color": [62, 122, 62],
+   "wear": 0.9
+  },
+  "crimson": {
+   "kind": "worn_paint",
+   "color": [176, 34, 56],
+   "wear": 0.55
+  },
+  "yellow": {
+   "kind": "worn_paint",
+   "color": [222, 178, 60],
+   "wear": 0.55
+  },
+  "black": {
+   "kind": "worn_paint",
+   "color": [34, 34, 36],
+   "wear": 0.3
+  },
+  "beech": {
+   "kind": "wood",
+   "color": [205, 160, 108]
+  },
+  "steel": {
+   "kind": "metal",
+   "color": [190, 188, 182],
+   "roughness": 0.28
+  },
+  "cream": {
+   "kind": "worn_paint",
+   "color": [214, 186, 128],
+   "wear": 0.2
+  }
+ },
+ "groups": [
+  {
+   "name": "Loco",
+   "at": [0, 0, 0],
+   "does": "pulls the train; rolls on 2 axles",
+   "parts": [
+    {
+     "shape": "box",
+     "size": [9.0, 4.2, 1.7],
+     "at": [0.4, 0, 1.75],
+     "bevel": 0.22,
+     "material": "red"
+    },
+    {
+     "shape": "wedge",
+     "size": [1.8, 4.2, 1.7],
+     "at": [-4.75, 0, 1.6],
+     "slope": 1.1,
+     "bevel": 0.2,
+     "material": "red"
+    },
+    {
+     "shape": "cylinder",
+     "axis": "x",
+     "r": 1.7,
+     "length": 5.4,
+     "at": [-1.9, 0, 4.0],
+     "bevel": 0.2,
+     "material": "red"
+    },
+    {
+     "shape": "box",
+     "size": [3.9, 4.2, 4.4],
+     "at": [2.9, 0, 4.6],
+     "bevel": 0.2,
+     "material": "red"
+    },
+    {
+     "shape": "roof",
+     "size": [5.2, 4.9, 1.7],
+     "at": [2.8, 0, 6.8],
+     "bevel": 0.2,
+     "material": "yellow"
+    },
+    {
+     "shape": "cylinder",
+     "axis": "z",
+     "r": 0.7,
+     "length": 2.2,
+     "at": [-3.2, 0, 6.5],
+     "bevel": 0.1,
+     "material": "black",
+     "segments": 22
+    },
+    {
+     "shape": "cylinder",
+     "axis": "z",
+     "r": 0.95,
+     "length": 0.8,
+     "at": [-3.2, 0, 7.7],
+     "bevel": 0.15,
+     "material": "black",
+     "segments": 22
+    },
+    {
+     "shape": "cylinder",
+     "axis": "x",
+     "r": 0.62,
+     "length": 0.75,
+     "at": [5.25, 0, 1.9],
+     "bevel": 0.12,
+     "material": "steel",
+     "segments": 16
+    },
+    {
+     "shape": "line_frame",
+     "size": [2.0, 1.9],
+     "line": 0.12,
+     "half_depth": 2.1,
+     "at": [2.9, 0, 4.75],
+     "material": "cream"
+    }
+   ],
+   "wheels": {
+    "r": 1.35,
+    "width": 0.95,
+    "axles": [-2.6, 3.1],
+    "half_track": 2.62,
+    "material": "beech",
+    "pin": "steel"
+   }
+  },
+  {
+   "name": "Carriage",
+   "does": "is pulled; rolls on 2 axles",
+   "copies": [
+    {
+     "name": "Carriage_1_blue",
+     "at": [11.0, 0, 0],
+     "body": "blue"
+    },
+    {
+     "name": "Carriage_2_green",
+     "at": [20.9, 0, 0],
+     "body": "green"
+    },
+    {
+     "name": "Carriage_3_red",
+     "at": [30.8, 0, 0],
+     "body": "crimson"
+    }
+   ],
+   "parts": [
+    {
+     "shape": "box",
+     "size": [8.2, 4.2, 4.9],
+     "at": [0, 0, 3.35],
+     "bevel": 0.2,
+     "material": "body",
+     "holes": [
+      {
+       "size": [1.35, 9, 1.3],
+       "at": [-2.25, 0, 4.35]
+      },
+      {
+       "size": [1.35, 9, 1.3],
+       "at": [0, 0, 4.35]
+      },
+      {
+       "size": [1.35, 9, 1.3],
+       "at": [2.25, 0, 4.35]
+      }
+     ]
+    },
+    {
+     "shape": "roof",
+     "size": [8.8, 4.7, 1.25],
+     "at": [0, 0, 5.8],
+     "bevel": 0.18,
+     "material": "body"
+    },
+    {
+     "shape": "cylinder",
+     "axis": "x",
+     "r": 0.62,
+     "length": 0.75,
+     "at": [-4.45, 0, 1.9],
+     "bevel": 0.12,
+     "material": "steel",
+     "segments": 16
+    },
+    {
+     "shape": "cylinder",
+     "axis": "x",
+     "r": 0.62,
+     "length": 0.75,
+     "at": [4.45, 0, 1.9],
+     "bevel": 0.12,
+     "material": "steel",
+     "segments": 16
+    }
+   ],
+   "wheels": {
+    "r": 1.2,
+    "width": 0.95,
+    "axles": [-2.55, 2.55],
+    "half_track": 2.62,
+    "material": "beech",
+    "pin": "steel"
+   }
+  },
+  {
+   "name": "Track",
+   "does": "stands still; wheels rest in its two grooves",
+   "at": [15.4, 0, 0],
+   "parts": [
+    {
+     "shape": "box",
+     "size": [44, 7.0, 1.5],
+     "at": [0, 0, -0.55],
+     "bevel": 0.18,
+     "material": "beech",
+     "holes": [
+      {
+       "size": [50, 1.25, 0.4],
+       "at": [0, 2.62, 0.2]
+      },
+      {
+       "size": [50, 1.25, 0.4],
+       "at": [0, -2.62, 0.2]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "must_have": {
+  "count": {
+   "Carriage_1": 5,
+   "Carriage_2": 5,
+   "Carriage_3": 5,
+   "_Wheel_": 16
+  },
+  "may_touch": [
+   "Track"
+  ],
+  "max_triangles": 12000
+ }
+}

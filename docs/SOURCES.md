@@ -1,6 +1,6 @@
 # Sources
 
-Read on 24 December 2026. "Measured" means someone ran it and published the number.
+Read on 24 and 25 December 2026. "Measured" means someone ran it and published the number.
 
 ## GPUs and prices
 
@@ -33,6 +33,23 @@ Fastero sells GPU time, so it has a stake in these comparisons.
 | Why Glaise3D rejected 4B training; archive size | [ADR 0061](https://github.com/Acrend/Glaise3D/tree/main/docs/src/content/docs/decisions) | Their estimate, not measured |
 | 15,000-step UltraTex port | [Model card](https://huggingface.co/sekkit/UltraTex-Qwen-Image-2.1) | Author; hours and GPU not published |
 | TRELLIS.2 style training: 188 shoes, 11.8 h | [Guide](https://huggingface.co/blog/3d-lora-finetuning), [code](https://github.com/suvadityamuk/trellis2-finetuning) | Measured by the authors |
+
+## Better props (phase 1b)
+
+Two rounds of research: five researchers with briefed topics, then 14 with neutral questions and no hint of what we expected. These are the claims the plan leans on. Each page was opened and checked again, except Epic's.
+
+| Claim | Source | Kind |
+|---|---|---|
+| 16 vision models: 91.6% right on normal counts, 49.5% on unusual ones; people 97.5% | [CounterCount](https://arxiv.org/html/2605.17826) | Measured by the authors |
+| AI judges find 3D faults less well than an expert: 0.403 against 0.519 on shape | [3D-DefectBench](https://arxiv.org/html/2607.10826v1) | Measured by the authors |
+| TRELLIS.2 leaves gaps where two surfaces almost touch | [Cinevva](https://app.cinevva.com/blog/2026-09-24-where-the-holes-in-generated-meshes-come-from) | Measured; the company sells a similar tool |
+| Holes in a TRELLIS.2 fridge came from the export remesh | [Issue 191](https://github.com/Babon-Innovations-b-v/score/issues/191) | Measured by one developer |
+| Remesh settings: smoothing 0 by default, 2 to 3 cleans the steps, band is the gap size it bridges | [ComfyUI docs](https://docs.comfy.org/built-in-nodes/RemeshMesh.md) | Official |
+| Gray shapes, then light and dark, then flat colors, then materials | [Video on a Naughty Dog talk](https://www.youtube.com/watch?v=2OBTIFS0PdE) | A teacher's account, about whole scenes. Using it for props is our idea |
+| Code Any Shape: Apache-2.0, 16 GB GPU, weak on photos | [Repo](https://github.com/dyfcalid/code-any-shape), [weights](https://huggingface.co/Dyfcalid/code-any-shape-4b) | Authors, and one user's report |
+| Collision names, turning point at the scene origin | [Epic](https://dev.epicgames.com/documentation/en-us/unreal-engine/fbx-static-mesh-pipeline-in-unreal-engine) | Official, read by a researcher |
+| More than half of AI agents' searches start from their own guesses | [LiveBrowseComp](https://arxiv.org/html/2605.28721v1) | Measured by the authors; why round two used neutral questions |
+| Our own measurements | The nine test props, on the owner's PC, 25 December 2026 | Measured |
 
 ## Storage
 
