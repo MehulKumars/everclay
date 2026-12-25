@@ -45,6 +45,17 @@ It builds separate named parts, checks them, unwraps them onto one sheet, bakes 
 - **Known gaps in the checks:** wheels are always placed on the ground line, so the ground check cannot fail yet. Nothing checks wheels against the body, and overlap uses boxes around each body, not its exact shape.
 - **Tested on** the wooden train only, with Blender 4.5.14. A copy with one carriage removed was refused, as it should be.
 
+## Showing a new generation
+
+The owner looks at results on one page (`docs/generations/index.html`, also a private Claude artifact). It has **one section per generation, and each prop shows the picture we gave next to what came out**. The owner asked for this layout instead of comparing one run with another. **Add a section whenever props are made again.**
+
+1. 3D files: `python tools/web_model.py new.glb docs/generations/props/<prop>-gen<number>`
+2. Still picture: `blender -b --factory-startup -P tools/web_still.py -- new.glb docs/generations/props/<prop>-gen<number>-still.webp <turn>`
+3. Add the generation to the `GENS` table in the page: a title, what was done, what is still wrong, and one honest line per prop.
+4. Trial 4 already has its section. Its tiles say "Waiting for Kaggle" until there are results.
+
+Known gap: the run at `GRID = 1024` is only on Kaggle (version 3 of notebook 01), so it is not on the page.
+
 ## Scoring against a real model
 
 ```bash

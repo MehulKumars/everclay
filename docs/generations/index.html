@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Everclay prop turntable</title>
+<meta name="claude:search" content="Every generation of Everclay's 3D props, one section per generation. Each prop shows the picture we gave next to the result that came out: wheelchair, rocking horse, beanbag, doll's house, play kitchen, TV trolley, rabbit, rag doll and wooden train. Generation 1 is the first run, 2 the color fix, 3 the train and wheelchair with parts built by code, and 4 a trial with side pictures that is still waiting. Click a result to spin it in 3D. Also: model viewer, turntable, 3D gallery, test history.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#f4c53d,#cf9d26);--edge:light-dark(#e3ae1f,#b0831a);--bg:light-dark(#fff,#1d1809);--ink:light-dark(#1f1a10,#fbf3dc);--soft:light-dark(#5f5641,#cfc29d);--line:light-dark(#e2dac4,#443a1e);--red:light-dark(#b8262f,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+body.busy{overflow:hidden}
+.in{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+.top{background:var(--stage);color:#1f1a10;padding:44px 0 36px}
+h1{margin:0;font-size:clamp(34px,6vw,60px);line-height:1.04;font-weight:700;text-wrap:balance}
+.top p{margin:12px 0 0;max-width:56ch;font-size:19px}
+.jump{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.jump .in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
+.jump a{flex:none;min-height:44px;display:grid;place-items:center;padding:0 16px;border-radius:99px;color:inherit;text-decoration:none;font-weight:500}
+.jump a:hover{background:color-mix(in srgb,var(--stage) 30%,transparent)}
+section{padding:48px 0 20px}section+section{border-top:1px solid var(--line)}
+h2{margin:0;font-size:clamp(27px,4vw,40px);line-height:1.1;text-wrap:balance}
+.say{margin:10px 0 0;max-width:66ch;color:var(--soft)}.say b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:34px 28px;margin:28px 0}
+.card h3{margin:0 0 8px;font-size:21px;line-height:1.2}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:14px;overflow:hidden;margin:0;padding:44px 14px 14px;border:0;font:inherit;color:#1f1a10;text-align:center}
+.tile img{width:100%;height:100%;object-fit:contain;position:absolute;inset:44px 12px 12px;width:calc(100% - 24px);height:calc(100% - 56px)}
+.gave{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.got{background:radial-gradient(ellipse at 50% 55%,var(--stage) 35%,var(--edge))}
+button.got{cursor:pointer}button.got:hover img{scale:1.04}.got img{transition:scale .2s}
+.tag{position:absolute;left:12px;top:10px;font-weight:700;font-size:15px}
+.spin{position:absolute;right:10px;bottom:10px;padding:4px 12px;border-radius:99px;background:#1f1a10;color:#fff;font-size:14px}
+.wait{background:none;color:var(--soft);box-shadow:inset 0 0 0 2px var(--line)}
+.card p{margin:8px 0 0;color:var(--soft);font-size:16px}.card p b{color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#viewer{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto}
+#viewer header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px max(16px,3vw)}
+#viewer h2{font-size:clamp(20px,3vw,30px)}
+.stagebox{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.shot{background:#fff;display:grid;place-items:center;overflow:hidden;position:relative;color:#1f1a10}
+.shot img{position:absolute;inset:44px 16px 16px;width:calc(100% - 32px);height:calc(100% - 60px);object-fit:contain}
+main{position:relative;background:radial-gradient(ellipse at 50% 50%,var(--stage) 35%,var(--edge));overflow:hidden;color:#1f1a10}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}canvas:active{cursor:grabbing}
+#msg{position:absolute;left:50%;top:50%;translate:-50% -50%;margin:0;padding:10px 18px;border-radius:99px;background:#1f1a10;color:#fff;font-variant-numeric:tabular-nums;text-align:center}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px max(12px,3vw)}
+.tools button,#close{font:inherit;font-weight:500;border:0;cursor:pointer;min-height:44px;padding:0 16px;border-radius:99px;background:light-dark(#efe8d5,#443a1e);color:var(--ink)}
+.tools button[aria-pressed=true]{background:#b8262f;color:#fff}#close{flex:none;background:#b8262f;color:#fff}
+@media(max-width:600px){.top{padding:30px 0 26px}.tile{border-radius:10px}.tag{left:10px}.spin{right:8px;bottom:8px;padding:3px 10px}.stagebox{grid-template-columns:1fr;grid-template-rows:2fr 3fr}.tools{gap:6px}.tools button{padding:0 12px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.got img{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><h1>Every generation, picture by picture</h1><p>Each section is one generation. On the left is the picture we gave, on the right is what came out. Click a result to spin it in 3D.</p></div></div>
+<nav class="jump" aria-label="Generations"><div class="in"><a href="#gen1">1 · First run</a><a href="#gen2">2 · Color fix</a><a href="#gen3">3 · Parts built by code</a><a href="#gen4">4 · Side pictures</a></div></nav>
+<div id="all"></div>
+<div id="viewer" role="dialog" aria-modal="true" aria-labelledby="name" hidden>
+  <header><h2 id="name"></h2><button id="close">Back to all</button></header>
+  <div class="stagebox">
+    <div class="shot"><span class="tag">We gave</span><img id="given" alt="The picture we gave"></div>
+    <main><canvas id="view" tabindex="0" role="img" aria-label="3D prop. Drag or use the arrow keys to spin, plus and minus to zoom."></canvas><span class="tag">We got · drag to spin</span><p id="msg" role="status">Loading</p></main>
+  </div>
+  <div class="tools" id="tools">
+    <button id="m-color" data-mode="color" aria-pressed="true">Colors</button>
+    <button id="m-shape" data-mode="shape" aria-pressed="false">Shape only</button>
+    <button id="m-wire" data-mode="wire" aria-pressed="false">Wireframe</button>
+    <button id="spin" aria-pressed="false">Auto-spin</button>
+    <button id="reset">Reset view</button>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// id, name, starting turn, seconds on Kaggle, color error before and after the fix, flaw
+const PROPS=[
+["e1_wheelchair","Wheelchair",305,182,11.3,5.7,"The spokes are a tangle."],
+["t1_rockinghorse","Rocking horse",125,104,27.2,10.0,""],
+["t2_beanbag","Beanbag",35,190,15.8,4.9,""],
+["t3_dollshouse","Doll’s house",305,252,6.8,4.8,""],
+["t4_playkitchen","Play kitchen",305,285,14.1,8.2,"The oven door lost its window."],
+["t5_tvtrolley","TV trolley",305,150,7.0,5.7,""],
+["t6_plushrabbit","Rabbit",35,289,12.3,6.1,""],
+["t7_ragdoll","Rag doll",35,235,19.4,6.7,"The eyes are smudged."],
+["t8_woodentrain","Wooden train",125,88,26.0,12.5,"It has two carriages; the picture has three."]];
+const REAL=[["p_wheelchair","Wheelchair"],["p_rockingchair","Rocking chair"],["p_stove","Stove"],["p_handtruck","Hand truck"],["p_barrel","Barrel"],["p_duck","Rubber duck"]];
+// One entry per generation: id, title, what we did, the props in it, one line per prop. Add new generations here.
+const GENS=[
+["gen1","Generation 1: the first run","25 December 2026. One picture of each prop went into TRELLIS.2 on Kaggle’s free GPU. <b>All nine came out, but the colors were mostly too dark.</b> The same pictures also had a high-detail run, which isn’t on this page yet.",PROPS,
+ p=>`Made in ${Math.floor(p[3]/60)} min ${p[3]%60} s. Color error <b>${p[4].toFixed(1)}</b>.${p[6]?" "+p[6]:""}`],
+["gen2","Generation 2: the color fix","The same nine shapes, with their colors matched to the pictures on this PC. <b>The colors got much closer. The shapes and their mistakes stayed the same.</b> A lower color error is better.",PROPS,
+ p=>`Color error down from ${p[4].toFixed(1)} to <b>${p[5].toFixed(1)}</b>.${p[6]?" Still wrong: "+p[6][0].toLowerCase()+p[6].slice(1):""}`],
+["gen3","Generation 3: parts built by code","Instead of asking the AI for the whole prop, scripts built the regular parts. <b>Counts and shapes are now right. The paint still looks less real than the picture.</b> Only these two props have been done.",[PROPS[8],PROPS[0]],
+ p=>p[1]==="Wheelchair"?"The AI’s frame with two big wheels built by code, 24 straight spokes each. Only a test, so the new wheels have plain colors.":"Built from a written list of parts. It has the right three carriages and 16 separate wheels."],
+["gen4","Generation 4: do more pictures help?","This trial is <b>still waiting for a Kaggle GPU</b>, so there are no results yet. It uses new props: finished models by Poly Haven’s artists, so we know the right answer. Each will be made six ways, such as from one photo, from four matching sides, and from sides that don’t match.",REAL,()=>""]];
+const $=i=>document.getElementById(i),view=$("view"),msg=$("msg"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const pictures=(p,g)=>`props/${p[0]}-${g==="gen4"?"real":"picture"}.webp`;
+$("all").innerHTML=GENS.map(([g,title,what,list,line])=>`<section id="${g}"><div class="in"><h2>${title}</h2><p class="say">${what}</p><div class="cards">${list.map(p=>`<article class="card"><h3>${p[1]}</h3><div class="pair">
+<figure class="tile gave"><span class="tag">We ${g==="gen4"?"will give":"gave"}</span><img src="${pictures(p,g)}" alt="Picture of the ${p[1].toLowerCase()}" loading="lazy"></figure>
+${g==="gen4"?`<div class="tile wait"><span class="tag">We got</span>Waiting for Kaggle</div>`:`<button class="tile got" data-open="${g}-${p[0].slice(3)}" aria-label="Spin the ${p[1].toLowerCase()} from generation ${g[3]} in 3D"><span class="tag">We got</span><img src="props/${p[0]}-${g}-still.webp" alt="" loading="lazy"><span class="spin">Spin in 3D</span></button>`}
+</div>${line(p)?`<p>${line(p)}</p>`:""}</article>`).join("")}</div></div></section>`).join("");
+const say=t=>{msg.hidden=!t;msg.textContent=t||""};
+let R;
+try{R=new THREE.WebGLRenderer({canvas:view,antialias:true,alpha:true})}catch(e){document.querySelectorAll(".spin").forEach(x=>x.remove());console.warn("No 3D in this browser")}
+if(R){
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.setClearColor(0,0);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.05,50),orbit=new THREE.OrbitControls(cam,view);
+Object.assign(orbit,{enableDamping:!calm,dampingFactor:.08,enablePan:false,minDistance:1.1,maxDistance:9,autoRotateSpeed:1.6});
+// A small photo studio: white room with soft lamps, used only for reflections and light.
+const room=new THREE.Scene(),lamp=(x,y,z,w,h,v)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({side:2}));m.material.color.setScalar(v);m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m)};
+const wall=new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.MeshBasicMaterial({side:1}));wall.material.color.setScalar(.62);room.add(wall);
+lamp(0,8,0,8,8,2.2);lamp(-7,3,5,4,6,2);lamp(7,2,3,3,6,1.4);lamp(0,2,-8,6,4,1);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(room,.03).texture;
+const sun=new THREE.DirectionalLight(0xffffff,.55);cam.add(sun);sun.position.set(-2,3,2);scene.add(cam);
+// Soft contact shadow under the prop.
+const sc=document.createElement("canvas");sc.width=sc.height=128;const g=sc.getContext("2d"),gr=g.createRadialGradient(64,64,0,64,64,64);
+[[0,.42],[.45,.26],[.75,.08],[1,0]].forEach(([s,a])=>gr.addColorStop(s,`rgba(50,32,0,${a})`));g.fillStyle=gr;g.fillRect(0,0,128,128);
+const shade=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));shade.rotation.x=-Math.PI/2;scene.add(shade);
+const clay=new THREE.MeshStandardMaterial({color:0x8a857b,roughness:.8,side:2}),wire=new THREE.MeshBasicMaterial({color:0x1f1a10,wireframe:true});
+let prop=null,side="gen1",cache={},job=0,mode="color",dirty=true;
+const poke=()=>{dirty=true};orbit.addEventListener("change",poke);
+
+const bytes=async(url,add)=>{const r=await fetch(url);if(!r.ok)throw Error(r.status);if(!r.body)return add(0),r.blob();
+  const rd=r.body.getReader(),a=[];for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);add(value.length)}
+  return new Blob(a,{type:url.endsWith(".webp")?"image/webp":"application/json"})};
+const nums=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+const pic=async(blob,srgb)=>{const t=new THREE.Texture(await createImageBitmap(blob,{premultiplyAlpha:"none",colorSpaceConversion:"none"}));
+  t.flipY=false;t.anisotropy=8;if(srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t};
+const drop=()=>{for(const m of Object.values(cache)){scene.remove(m.mesh);m.mesh.geometry.dispose();m.mats.forEach(x=>x.dispose());m.tex.forEach(t=>{t.dispose();t.image.close?.()})}cache={}};
+// Loads one version of a prop. The first two generations share their shape, so only the colors differ.
+const FILES={gen1:["","-before","-normal","-orm"],gen2:["","-colour","-normal","-orm"],gen3:["-gen3","-gen3-colour","-gen3-normal","-gen3-orm"]};
+const load=async(id,v,add)=>{const n=FILES[v],f=x=>bytes("props/"+id+x,add),b=await Promise.all([f(n[0]+".json"),f(n[1]+".webp"),f(n[2]+".webp"),f(n[3]+".webp")]);
+  const d=JSON.parse(await b[0].text()),tex=await Promise.all([pic(b[1],1),pic(b[2]),pic(b[3])]),G=new THREE.BufferGeometry(),A=(a,k)=>new THREE.BufferAttribute(a,k,true),uv=A(nums(d.uv,Uint16Array),2);
+  G.setAttribute("position",A(nums(d.position,Int16Array),3));G.setAttribute("normal",A(nums(d.normal,Int8Array),3));if(d.tangent)G.setAttribute("tangent",A(nums(d.tangent,Int8Array),4));
+  G.setAttribute("uv",uv);G.setAttribute("uv2",uv);G.setIndex(new THREE.BufferAttribute(nums(d.index,d.wide?Uint32Array:Uint16Array),1));
+  const mats=(d.groups||[{start:0,count:Infinity}]).map((g,i)=>{G.addGroup(g.start,g.count,i);
+    if(g.color){const m=new THREE.MeshStandardMaterial({roughness:g.rough,metalness:g.metal,side:2});m.color.setRGB(...g.color);return m}
+    const m=new THREE.MeshStandardMaterial({map:tex[0],normalMap:tex[1],roughnessMap:tex[2],metalnessMap:tex[2],aoMap:tex[2],roughness:1,metalness:1,side:2});if(!d.tangent)m.normalScale.y=-1;return m});
+  const mesh=new THREE.Mesh(G,mats);mesh.visible=false;if(v==="gen3")mesh.rotation.y=THREE.MathUtils.degToRad(id==="t8_woodentrain"?180:0);return{mesh,mats,tex,size:d.size}};
+
+const frame=()=>{const p=PROPS.find(x=>x[0]===prop),m=cache[side];if(!p||!m)return;const a=THREE.MathUtils.degToRad(p[2]),e=THREE.MathUtils.degToRad(18);
+  const r=Math.hypot(...m.size),v=THREE.MathUtils.degToRad(cam.fov/2),d=r/Math.sin(Math.min(v,Math.atan(Math.tan(v)*cam.aspect)))*.95;
+  orbit.target.set(0,0,0);cam.position.set(Math.sin(a)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);orbit.maxDistance=d*2;orbit.update();poke()};
+const look=m=>{mode=m;document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));poke()};
+const fit=()=>{const w=view.parentElement.clientWidth,h=view.parentElement.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();frame()};
+async function open(g,p){
+  const me=++job;drop();prop=p[0];side=g;$("name").textContent=`${p[1]} · generation ${g[3]}`;$("given").src=pictures(p,g);$("viewer").hidden=false;document.body.classList.add("busy");delete view.dataset.ready;fit();$("close").focus();
+  let got=0;const add=n=>{got+=n;if(me===job)say(`Loading ${(got/1048576).toFixed(1)} MB`)};
+  try{add(0);const m=await load(prop,g,add);if(me!==job){m.mesh.geometry.dispose();m.tex.forEach(t=>t.image.close?.());return}
+    cache[g]=m;m.mesh.visible=true;scene.add(m.mesh);shade.scale.set(m.size[0]*2.5,m.size[2]*2.5,1);shade.position.y=-m.size[1]-.004;frame();say("");view.dataset.ready=g+prop;
+  }catch(e){if(me===job)say("This prop didn’t load. Go back and click it again.");console.error(e)}
+}
+let from=null;
+const shut=()=>{job++;drop();$("viewer").hidden=true;document.body.classList.remove("busy");from?.focus();from=null};
+$("all").onclick=e=>{const b=e.target.closest("[data-open]");if(!b)return;from=b;const[g,k]=b.dataset.open.split("-");open(g,PROPS.find(p=>p[0].slice(3)===k))};
+$("close").onclick=shut;
+$("viewer").onkeydown=e=>{if(e.key==="Escape")return shut();if(e.key!=="Tab")return;const f=[...$("viewer").querySelectorAll("button,canvas")],i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}};
+$("tools").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.mode)look(b.dataset.mode);
+  if(b.id==="reset")frame();if(b.id==="spin"){orbit.autoRotate=!orbit.autoRotate;b.setAttribute("aria-pressed",orbit.autoRotate)}};
+const S=new THREE.Spherical();
+view.onkeydown=e=>{const k={ArrowLeft:[-.12,0,1],ArrowRight:[.12,0,1],ArrowUp:[0,-.1,1],ArrowDown:[0,.1,1],"+":[0,0,.9],"=":[0,0,.9],"-":[0,0,1.1]}[e.key];if(!k)return;e.preventDefault();
+  S.setFromVector3(cam.position);S.theta+=k[0];S.phi+=k[1];S.radius=Math.min(orbit.maxDistance,Math.max(orbit.minDistance,S.radius*k[2]));S.makeSafe();cam.position.setFromSpherical(S);orbit.update();poke()};
+new ResizeObserver(fit).observe(view.parentElement);
+R.setAnimationLoop(()=>{const m=cache[side];if($("viewer").hidden||!m)return;if(orbit.update()||orbit.autoRotate||dirty){dirty=false;m.mesh.material=mode==="shape"?m.mats.map(()=>clay):mode==="wire"?m.mats.map(()=>wire):m.mats;R.render(scene,cam)}});
+}
+}
+</script>
+</body>
+</html>
