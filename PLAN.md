@@ -68,7 +68,7 @@ Run notebook 01 on Kaggle at `GRID = 512`: first with the sample, then with five
 |---|---|---|---|---|
 | Sample axe (512, Kaggle T4) | 115, twice | 8.0 to 8.6 GB | 10.6 to 10.8 GB | Not imported yet. 20,000 triangles, watertight, complete from all four sides |
 | Nine own props (512, 50,000 triangles, Kaggle T4) | 88 to 289 | 8.1 to 10.1 GB | 10.8 to 11.1 GB | Not imported yet. 9 of 9 finished, 6 watertight. Two are wrong: the toy train has one carriage too few, and the play kitchen lost its oven window |
-| The same props at `GRID = 1024` | 231 to 3,387 | 11.0 to 13.3 GB (first four) | 11.5 to 12.2 GB (first four) | Mixed. It brought back the oven window and clearer eyes, but washed out other colors, and the train still had one carriage too few. **Keep 512 as the default** |
+| The same props at `GRID = 1024` | 231 to 3,393 | 9.9 to 13.3 GB | 11.5 to 12.8 GB | Mixed. It brought back the oven window and clearer eyes, but washed out other colors, and the train still had one carriage too few. **Keep 512 as the default** |
 
 - **Pass:** at least 3 of 5 are usable in Unreal after no more than small fixes.
 - **If the T4 fails:** buy 100 Colab units and use an L4.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Everclay prop turntable</title>
-<meta name="claude:search" content="Every generation of Everclay's 3D props, one section per generation. Each prop shows the picture we gave next to the result that came out: wheelchair, rocking horse, beanbag, doll's house, play kitchen, TV trolley, rabbit, rag doll and wooden train. Generation 1 is the first run, 2 the color fix, 3 the train and wheelchair with parts built by code, and 4 a trial with side pictures that is still waiting. Click a result to spin it in 3D. Also: model viewer, turntable, 3D gallery, test history.">
+<meta name="claude:search" content="Every generation of Everclay's 3D props, one section per generation. Each prop shows the picture we gave next to the result that came out: wheelchair, rocking horse, beanbag, doll's house, play kitchen, TV trolley, rabbit, rag doll and wooden train. Generation 1 is the first run, 1b the high-detail run, 2 the color fix, 3 the train and wheelchair with parts built by code, and 4 a trial with side pictures that is still waiting. Click a result to spin it in 3D. Also: model viewer, turntable, 3D gallery, test history.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&display=swap">
 <style>
@@ -55,7 +55,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 </head>
 <body>
 <div class="top"><div class="in"><h1>Every generation, picture by picture</h1><p>Each section is one generation. On the left is the picture we gave, on the right is what came out. Click a result to spin it in 3D.</p></div></div>
-<nav class="jump" aria-label="Generations"><div class="in"><a href="#gen1">1 · First run</a><a href="#gen2">2 · Color fix</a><a href="#gen3">3 · Parts built by code</a><a href="#gen4">4 · Side pictures</a></div></nav>
+<nav class="jump" aria-label="Generations"><div class="in"><a href="#gen1">1 · First run</a><a href="#gen1b">1b · High detail</a><a href="#gen2">2 · Color fix</a><a href="#gen3">3 · Parts built by code</a><a href="#gen4">4 · Side pictures</a></div></nav>
 <div id="all"></div>
 <div id="viewer" role="dialog" aria-modal="true" aria-labelledby="name" hidden>
   <header><h2 id="name"></h2><button id="close">Back to all</button></header>
@@ -87,11 +87,17 @@ const PROPS=[
 ["t7_ragdoll","Rag doll",35,235,19.4,6.7,"The eyes are smudged."],
 ["t8_woodentrain","Wooden train",125,88,26.0,12.5,"It has two carriages; the picture has three."]];
 const REAL=[["p_wheelchair","Wheelchair"],["p_rockingchair","Rocking chair"],["p_stove","Stove"],["p_handtruck","Hand truck"],["p_barrel","Barrel"],["p_duck","Rubber duck"]];
+// High-detail run: seconds on Kaggle, color error, what stands out
+const HIGH={e1_wheelchair:[1176,10.5,"The spokes are still a tangle."],t1_rockinghorse:[356,14.8,"The tail is more ragged."],t2_beanbag:[1282,14.3,""],t3_dollshouse:[3267,10.6,"The side wall has stains that aren’t in the picture."],
+t4_playkitchen:[3387,12.9,"The oven window is back, but the burners lost their rings."],t5_tvtrolley:[799,7.2,"The vents are cleaner, but the screen is blotchy."],t6_plushrabbit:[3393,6.0,"The closest colors of this run."],
+t7_ragdoll:[1994,14.4,"The eyes are clear, but the dress lost its flowers."],t8_woodentrain:[231,12.2,"Still two carriages, and the last one is part green, part red."]};
 // One entry per generation: id, title, what we did, the props in it, one line per prop. Add new generations here.
 const GENS=[
-["gen1","Generation 1: the first run","25 December 2026. One picture of each prop went into TRELLIS.2 on Kaggle’s free GPU. <b>All nine came out, but the colors were mostly too dark.</b> The same pictures also had a high-detail run, which isn’t on this page yet.",PROPS,
+["gen1","Generation 1: the first run","25 December 2026. One picture of each prop went into TRELLIS.2 on Kaggle’s free GPU. <b>All nine came out, but the colors were mostly too dark.</b>",PROPS,
  p=>`Made in ${Math.floor(p[3]/60)} min ${p[3]%60} s. Color error <b>${p[4].toFixed(1)}</b>.${p[6]?" "+p[6]:""}`],
-["gen2","Generation 2: the color fix","The same nine shapes, with their colors matched to the pictures on this PC. <b>The colors got much closer. The shapes and their mistakes stayed the same.</b> A lower color error is better.",PROPS,
+["gen1b","Generation 1b: the high-detail run","The same nine pictures again on the same day, with the AI working on a finer grid. <b>Seven of the nine got closer colors, but the thin parts and wrong counts stayed.</b> It took 4 to 57 minutes a prop instead of 1.5 to 5, so we kept the faster setting.",PROPS,
+ p=>{const[t,c,note]=HIGH[p[0]];return `Made in ${Math.floor(t/60)} min ${t%60} s. Color error <b>${c.toFixed(1)}</b>, against ${p[4].toFixed(1)} in the first run.${note?" "+note:""}`}],
+["gen2","Generation 2: the color fix","The nine shapes from the first run, with their colors matched to the pictures on this PC. <b>The colors got much closer. The shapes and their mistakes stayed the same.</b> A lower color error is better.",PROPS,
  p=>`Color error down from ${p[4].toFixed(1)} to <b>${p[5].toFixed(1)}</b>.${p[6]?" Still wrong: "+p[6][0].toLowerCase()+p[6].slice(1):""}`],
 ["gen3","Generation 3: parts built by code","Instead of asking the AI for the whole prop, scripts built the regular parts. <b>Counts and shapes are now right. The paint still looks less real than the picture.</b> Only these two props have been done.",[PROPS[8],PROPS[0]],
  p=>p[1]==="Wheelchair"?"The AI’s frame with two big wheels built by code, 24 straight spokes each. Only a test, so the new wheels have plain colors.":"Built from a written list of parts. It has the right three carriages and 16 separate wheels."],
@@ -100,7 +106,7 @@ const $=i=>document.getElementById(i),view=$("view"),msg=$("msg"),calm=matchMedi
 const pictures=(p,g)=>`props/${p[0]}-${g==="gen4"?"real":"picture"}.webp`;
 $("all").innerHTML=GENS.map(([g,title,what,list,line])=>`<section id="${g}"><div class="in"><h2>${title}</h2><p class="say">${what}</p><div class="cards">${list.map(p=>`<article class="card"><h3>${p[1]}</h3><div class="pair">
 <figure class="tile gave"><span class="tag">We ${g==="gen4"?"will give":"gave"}</span><img src="${pictures(p,g)}" alt="Picture of the ${p[1].toLowerCase()}" loading="lazy"></figure>
-${g==="gen4"?`<div class="tile wait"><span class="tag">We got</span>Waiting for Kaggle</div>`:`<button class="tile got" data-open="${g}-${p[0].slice(3)}" aria-label="Spin the ${p[1].toLowerCase()} from generation ${g[3]} in 3D"><span class="tag">We got</span><img src="props/${p[0]}-${g}-still.webp" alt="" loading="lazy"><span class="spin">Spin in 3D</span></button>`}
+${g==="gen4"?`<div class="tile wait"><span class="tag">We got</span>Waiting for Kaggle</div>`:`<button class="tile got" data-open="${g}-${p[0].slice(3)}" aria-label="Spin the ${p[1].toLowerCase()} from generation ${g.slice(3)} in 3D"><span class="tag">We got</span><img src="props/${p[0]}-${g}-still.webp" alt="" loading="lazy"><span class="spin">Spin in 3D</span></button>`}
 </div>${line(p)?`<p>${line(p)}</p>`:""}</article>`).join("")}</div></div></section>`).join("");
 const say=t=>{msg.hidden=!t;msg.textContent=t||""};
 let R;
@@ -131,7 +137,7 @@ const pic=async(blob,srgb)=>{const t=new THREE.Texture(await createImageBitmap(b
   t.flipY=false;t.anisotropy=8;if(srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t};
 const drop=()=>{for(const m of Object.values(cache)){scene.remove(m.mesh);m.mesh.geometry.dispose();m.mats.forEach(x=>x.dispose());m.tex.forEach(t=>{t.dispose();t.image.close?.()})}cache={}};
 // Loads one version of a prop. The first two generations share their shape, so only the colors differ.
-const FILES={gen1:["","-before","-normal","-orm"],gen2:["","-colour","-normal","-orm"],gen3:["-gen3","-gen3-colour","-gen3-normal","-gen3-orm"]};
+const FILES={gen1:["","-before","-normal","-orm"],gen1b:["-gen1b","-gen1b-colour","-gen1b-normal","-gen1b-orm"],gen2:["","-colour","-normal","-orm"],gen3:["-gen3","-gen3-colour","-gen3-normal","-gen3-orm"]};
 const load=async(id,v,add)=>{const n=FILES[v],f=x=>bytes("props/"+id+x,add),b=await Promise.all([f(n[0]+".json"),f(n[1]+".webp"),f(n[2]+".webp"),f(n[3]+".webp")]);
   const d=JSON.parse(await b[0].text()),tex=await Promise.all([pic(b[1],1),pic(b[2]),pic(b[3])]),G=new THREE.BufferGeometry(),A=(a,k)=>new THREE.BufferAttribute(a,k,true),uv=A(nums(d.uv,Uint16Array),2);
   G.setAttribute("position",A(nums(d.position,Int16Array),3));G.setAttribute("normal",A(nums(d.normal,Int8Array),3));if(d.tangent)G.setAttribute("tangent",A(nums(d.tangent,Int8Array),4));
@@ -147,7 +153,7 @@ const frame=()=>{const p=PROPS.find(x=>x[0]===prop),m=cache[side];if(!p||!m)retu
 const look=m=>{mode=m;document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m));poke()};
 const fit=()=>{const w=view.parentElement.clientWidth,h=view.parentElement.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();frame()};
 async function open(g,p){
-  const me=++job;drop();prop=p[0];side=g;$("name").textContent=`${p[1]} · generation ${g[3]}`;$("given").src=pictures(p,g);$("viewer").hidden=false;document.body.classList.add("busy");delete view.dataset.ready;fit();$("close").focus();
+  const me=++job;drop();prop=p[0];side=g;$("name").textContent=`${p[1]} · generation ${g.slice(3)}`;$("given").src=pictures(p,g);$("viewer").hidden=false;document.body.classList.add("busy");delete view.dataset.ready;fit();$("close").focus();
   let got=0;const add=n=>{got+=n;if(me===job)say(`Loading ${(got/1048576).toFixed(1)} MB`)};
   try{add(0);const m=await load(prop,g,add);if(me!==job){m.mesh.geometry.dispose();m.tex.forEach(t=>t.image.close?.());return}
     cache[g]=m;m.mesh.visible=true;scene.add(m.mesh);shade.scale.set(m.size[0]*2.5,m.size[2]*2.5,1);shade.position.y=-m.size[1]-.004;frame();say("");view.dataset.ready=g+prop;

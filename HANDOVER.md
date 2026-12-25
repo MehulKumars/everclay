@@ -54,8 +54,6 @@ The owner looks at results on one page (`docs/generations/index.html`, also a pr
 3. Add the generation to the `GENS` table in the page: a title, what was done, what is still wrong, and one honest line per prop.
 4. Trial 4 already has its section. Its tiles say "Waiting for Kaggle" until there are results.
 
-Known gap: the run at `GRID = 1024` is only on Kaggle (version 3 of notebook 01), so it is not on the page.
-
 ## Scoring against a real model
 
 ```bash
